@@ -1,0 +1,89 @@
+# Anti Slop Delivery Gate
+
+Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, merah bata; tipografi serif untuk rasa tradisional; foto dummy hasil imagegen. ENERGY 2 / RHYTHM 2 / MOTION 3. Fokus utama: judul dan foto klepon. Aksen merah bata dipakai pada kata kunci dan identitas. Motif identitas: lengkung piring dan daun pandan.
+
+## Hard Gate
+
+- R-02 PASS: tidak ada em dash pada teks halaman.
+- R-03 PASS: halaman memakai grid responsif dan batas lebar kontainer; screenshot mobile tidak menunjukkan luapan horizontal.
+- R-17 PASS: tidak ada statistik.
+- R-18 PASS: tidak ada testimoni.
+- R-23 PASS: semua foto diberi label dummy; identitas merek juga dijelaskan sebagai contoh.
+- R-24 PASS: semua tautan navigasi menuju ID yang ada pada halaman.
+- R-25 PASS: teks utama hijau tua pada krem dan teks balik putih pada hijau tua; label sekunder tetap gelap.
+- R-26 PASS: filter mengubah daftar, tautan melompat ke bagian yang ada.
+- R-27 PASS: tidak ada pengambilan data asinkron; daftar contoh tersedia saat halaman dimuat dan pesan kosong disiapkan untuk hasil filter kosong.
+- R-28 PASS: tidak ada FAQ.
+- R-32 PASS: kontrol native dapat diakses dengan keyboard; focus-visible diberi outline.
+- R-33 PASS: semua fitur ditulis langsung dalam sumber Astro, CSS, dan SVG.
+- R-34 PASS: tidak ada pengalih tema.
+- R-35 PASS: build berhasil; filter dan tautan yang terlihat pada viewport mobile dicoba di Pane browser.
+- R-36 PASS: tidak ada klaim keamanan, performa, atau pelanggan.
+- R-37 PASS: arah editorial hangat dipilih pemilik sebelum desain dibuat.
+- R-38 PASS: merek, deskripsi, dan foto ditandai sebagai dummy; harga dan pemesanan tidak dikarang.
+- R-39 PASS: dokumen berbahasa Indonesia, judul dan landmark tersedia; gambar memiliki alt; tombol native memiliki state hover, active, focus.
+- R-40 PASS: semua gambar memiliki ukuran, foto hero memakai fetchpriority high, gambar katalog lazy; tidak ada skrip pihak ketiga yang memblokir render.
+
+## Purpose Gate
+
+- R-01 PASS: gradien hanya dipakai di bagian bawah foto hero agar teks putih tetap terbaca.
+- R-04 PASS: tidak memakai ikon generik.
+- R-06 PASS: Fraunces dipakai untuk karakter hangat jajanan tradisional, DM Sans untuk keterbacaan isi.
+- R-07 PASS: tidak memakai pola grid atau dot.
+- R-08 PASS: tidak memakai panah dekoratif.
+- R-09 PASS: tidak memakai badge dekoratif.
+- R-10 PASS: tidak memakai glassmorphism.
+- R-12 PASS: tidak memakai bayangan pada kartu atau foto hero.
+- R-13 PASS: tidak memakai glow.
+- R-14 PASS: kartu produk seragam agar daftar kue mudah dibandingkan; bagian hero dan cerita memiliki komposisi berbeda.
+- R-19 PASS: gerak masuk hero, reveal saat scroll, respons hover, dan transisi checkout mendukung prefers-reduced-motion; seluruh animasi singkat dan tidak berulang.
+- R-22 PASS: foto dummy menggambarkan jenis kue yang ditampilkan.
+
+## Liveliness
+
+- Dials PASS: ENERGY 2 / RHYTHM 2 / MOTION 3 ditetapkan sebelum implementasi.
+- Consistency PASS: hero besar, daftar katalog teratur, dan blok cerita gelap memberi variasi ritme.
+- Focal point PASS: judul besar dan piring klepon menjadi fokus awal.
+- Whitespace PASS: jarak memisahkan hero, penjelasan dummy, katalog, dan cerita.
+- Accent PASS: merah bata dipakai secukupnya untuk identitas dan penekanan judul.
+- Motif PASS: bentuk daun dan piring muncul pada seluruh foto kue.
+- Design Read PASS: arah desain dan dials dicatat di bagian awal laporan ini.
+
+## Craftsmanship & Quality Locks
+
+- C-1 PASS: keputusan visual mengikuti konsep editorial hangat dan produk jajanan pasar.
+- C-2 PASS: semua kontrol memiliki aksi nyata.
+- C-3 PASS: bagian yang ada menjelaskan katalog dan status konten contoh.
+- C-4 PASS: grid responsif dan focus state tersedia; viewport mobile diperiksa secara visual.
+- C-5 PASS: tidak ada statistik atau testimoni palsu.
+- R-05 PASS: ritme hero, katalog, dan cerita bervariasi tanpa bagian template tambahan.
+- R-11 PASS: radius berbeda untuk gambar hero dan tombol; kartu produk tidak dibulatkan.
+- R-15 PASS: CTA spesifik: “Lihat pilihan kue”.
+- R-16 PASS: tidak ada jargon pemasaran AI.
+- R-20 PASS: foto kue, bahasa, dan warna pandan memberi identitas khusus.
+- R-21 PASS: tema terang dipilih untuk nuansa editorial hangat.
+- R-29 PASS: palet inti hijau dan krem dengan satu aksen merah bata.
+- R-30 PASS: komposisi tidak mengikuti tiruan produk perangkat lunak populer.
+- R-31 PASS: tiap keputusan utama dijelaskan dalam Design Read dan Purpose Gate.
+
+## Tambahan: keranjang dan checkout contoh
+
+- R-02, R-15, R-16, R-36, R-38 PASS: teks menyebut harga belum tersedia, tidak menyatakan pembayaran atau pengiriman pesanan yang belum terjadi.
+- R-03, R-25, R-39 PASS: dialog memiliki lebar responsif, teks gelap di atas latar terang, kontrol native, label form, fokus, dan state hover/disabled.
+- R-23, R-24 PASS: tidak ada aset atau tautan navigasi baru yang mengaku sebagai data final.
+- R-26, C-2 PASS: tombol tambah, jumlah, hapus, lanjut, kembali, tutup, dan siapkan pesanan memiliki aksi nyata; aksi pengiriman WhatsApp aktif setelah nomor penjual diisi.
+- R-27 PASS: keranjang kosong menjelaskan langkah berikutnya; data keranjang tersimpan selama browser mengizinkan localStorage.
+- R-32, C-4 PASS: dialog native bisa ditutup dengan Escape; tombol dan form bisa dioperasikan dengan keyboard.
+- R-35 PASS: build Astro berhasil; klik tambah, tambah jumlah, lanjut checkout, isi form, dan tampilkan ringkasan diuji di Pane browser.
+- R-40 PASS: gambar lama tetap memiliki dimensi; interaksi baru tidak menambah media atau skrip pihak ketiga.
+- R-05, R-11, R-29, R-31 PASS: keranjang mengikuti palet dan bentuk yang sudah dipilih untuk katalog.
+- Untouched blocks: ilustrasi, hero, cerita, dan footer tetap dalam desain yang diperiksa sebelumnya.
+
+## Tambahan: transisi halaman dan komponen
+
+- R-19 PASS: gerak pembuka memandu perhatian ke judul dan foto, reveal saat scroll menandai perpindahan bagian, dan transisi dialog menjelaskan perpindahan langkah checkout. Tidak ada animasi berulang; durasi maksimum satu elemen di bawah dua detik termasuk jeda.
+- R-39 PASS: `prefers-reduced-motion: reduce` mematikan animasi CSS dan animasi Web Animations API tidak dijalankan.
+- R-03, C-4 PASS: transform tidak mengubah ukuran tata letak; screenshot mobile dan dialog diperiksa setelah perubahan.
+- R-26, R-35 PASS: tombol keranjang masih membuka dialog, dan build Astro berhasil setelah perubahan.
+- R-05, R-31 PASS: pola gerak berbeda mengikuti tugas: hero bertahap, kartu muncul saat terlihat, cerita masuk dari samping, dan langkah checkout bergeser pendek.
+- Untouched blocks: konten produk, harga, metode checkout, dan foto tidak berubah.

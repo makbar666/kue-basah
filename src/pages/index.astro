@@ -1,0 +1,78 @@
+---
+const cakes = [
+  { name: 'Klepon', detail: 'Kelapa parut & gula merah', kind: 'Manis', image: '/images/klepon.webp' },
+  { name: 'Dadar gulung', detail: 'Pandan & unti kelapa', kind: 'Manis', image: '/images/dadar.webp' },
+  { name: 'Lemper ayam', detail: 'Ketan gurih & ayam suwir', kind: 'Gurih', image: '/images/lemper.webp' },
+  { name: 'Kue lapis', detail: 'Lapis lembut warna warni', kind: 'Manis', image: '/images/lapis.webp' },
+];
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f8f3e9" />
+  <meta name="description" content="Contoh katalog kue basah tradisional." />
+  <title>Rasa Rumah | Contoh Katalog Kue Basah</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="#atas" aria-label="Rasa Rumah, kembali ke atas">rasa<span>rumah.</span></a>
+    <nav aria-label="Navigasi utama"><a href="#cerita">Tentang konsep</a><a class="nav-cta" href="#katalog">Lihat katalog</a><button class="cart-trigger" id="cart-trigger" type="button" aria-haspopup="dialog">Keranjang <span id="cart-count">0</span></button></nav>
+  </div></header>
+  <main id="atas">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-content"><p class="eyebrow">Contoh katalog kue basah</p><h1 id="hero-title">Rasa kecil, <em>cerita besar.</em></h1><p class="lead">Jajanan pasar yang akrab di ingatan. Jelajahi pilihan kue basah untuk menemukan rasa yang ingin dibawa ke meja hari ini.</p><a class="button" href="#katalog">Lihat pilihan kue</a></div>
+      <div class="hero-art"><img src="/images/klepon.webp" width="1254" height="1254" fetchpriority="high" alt="Foto dummy klepon hijau bertabur kelapa dalam piring" /><span>dibuat untuk dinikmati bersama</span></div>
+    </section>
+    <aside class="notice" aria-label="Catatan contoh"><div class="wrap notice-inner"><span><strong>Halaman contoh.</strong> Nama merek, deskripsi, dan foto produk masih dummy.</span><span>Harga belum tersedia; checkout ini mencatat permintaan pesanan tanpa total biaya.</span></div></aside>
+    <section class="wrap catalog" id="katalog" aria-labelledby="catalog-title">
+      <div class="section-top"><div><p class="eyebrow">Pilihan rasa</p><h2 id="catalog-title">Kenalan dengan kuenya.</h2><p class="section-desc">Mulai dari manisnya kelapa sampai gurihnya ketan. Pilih kategori untuk melihat isi katalog contoh.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button><button type="button" data-filter="Manis" aria-pressed="false">Manis</button><button type="button" data-filter="Gurih" aria-pressed="false">Gurih</button></div></div>
+      <div class="products">{cakes.map((cake) => <article class="product" data-kind={cake.kind}><div class="product-image"><img src={cake.image} width="1254" height="1254" loading="lazy" alt={`Foto dummy ${cake.name}`} /></div><div class="product-meta"><div><h3>{cake.name}</h3><p>{cake.detail}</p></div><small>{cake.kind}</small></div><button class="add-button" type="button" data-add={cake.name} aria-label={`Masukkan ${cake.name} ke keranjang`}>Masukkan ke keranjang</button></article>)}</div>
+      <p class="empty" id="empty" hidden>Belum ada contoh kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.</p>
+    </section>
+    <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Ini rancangan awal katalog untuk penjual kue basah. Saat foto, harga, dan informasi toko tersedia, konten contoh bisa diganti dengan produk sebenarnya.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>
+  </main>
+  <footer><div class="wrap footer-inner"><span class="brand">rasa<span>rumah.</span></span><span>Konsep katalog kue basah · Konten dummy</span></div></footer>
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp="">
+    <div class="cart-shell">
+      <div class="cart-header"><div><p class="eyebrow">Pesanan Anda</p><h2 id="cart-title">Keranjang</h2></div><button class="close-button" id="cart-close" type="button" aria-label="Tutup keranjang">Tutup</button></div>
+      <div id="cart-view">
+        <p class="cart-intro">Atur jumlah kue sebelum melanjutkan. Harga akan dikonfirmasi oleh penjual.</p>
+        <div id="cart-items" aria-live="polite"></div>
+        <p class="cart-empty" id="cart-empty">Keranjang masih kosong. Pilih kue dari katalog untuk memulai.</p>
+        <div class="cart-footer"><span id="cart-total">0 kue dipilih</span><button class="button" id="checkout-start" type="button" disabled>Lanjut checkout</button></div>
+      </div>
+      <form id="checkout-form" hidden>
+        <button class="back-button" id="checkout-back" type="button">Kembali ke keranjang</button>
+        <p class="cart-intro">Isi kontak untuk menyiapkan pesanan. Belum ada pembayaran atau total harga pada tahap contoh ini.</p>
+        <div id="checkout-summary" class="checkout-summary"></div>
+        <label for="buyer-name">Nama pemesan</label><input id="buyer-name" name="name" autocomplete="name" maxlength="80" required />
+        <label for="buyer-phone">Nomor WhatsApp pemesan</label><input id="buyer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required />
+        <label for="buyer-note">Catatan pesanan (opsional)</label><textarea id="buyer-note" name="note" rows="3" maxlength="500" placeholder="Contoh: tanggal kebutuhan atau pertanyaan untuk penjual"></textarea>
+        <button class="button checkout-submit" type="submit" id="checkout-submit">Siapkan pesanan</button>
+        <p class="checkout-help" id="checkout-help">Mode contoh: pesanan hanya ditampilkan di browser dan tidak dikirim.</p>
+      </form>
+      <div id="checkout-success" hidden role="status"><h3>Rincian pesanan siap.</h3><p>Ini masih mode contoh. Pesanan belum dikirim ke penjual.</p><pre id="order-output"></pre><button class="button" id="checkout-done" type="button">Kembali ke katalog</button></div>
+    </div>
+  </dialog>
+  <script>
+    const filters = document.querySelectorAll<HTMLButtonElement>('.filters button');
+    const products = document.querySelectorAll<HTMLElement>('.product');
+    const empty = document.querySelector<HTMLElement>('#empty');
+    filters.forEach(button => button.addEventListener('click', () => {
+      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      let visible = 0;
+      products.forEach(item => { item.hidden = button.dataset.filter !== 'Semua' && item.dataset.kind !== button.dataset.filter; if (!item.hidden) visible++; });
+      if (empty) empty.hidden = visible > 0;
+    }));
+  </script>
+  <script src="../scripts/cart.ts"></script>
+  <script src="../scripts/motion.ts"></script>
+</body>
+</html>
