@@ -34,3 +34,7 @@ Hero masuk saat halaman dibuka; katalog, kartu kue, bagian cerita, dan footer be
 ## Galeri foto produk
 
 Setiap kue memiliki dua foto dummy. Klik foto mini di bawah gambar utama untuk melihat sudut pengambilan lain. Foto pengganti disimpan di `public/images` dengan akhiran `-2.webp`.
+
+## Deskripsi produk
+
+Tiap kartu menampilkan ringkasan bahan dan deskripsi singkat. Teks contoh berada pada array `cakes` di `src/pages/index.astro`; ganti dengan informasi produk asli saat tersedia.

@@ -97,3 +97,12 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - R-35, R-40 PASS: build Astro berhasil, pilihan foto kedua Klepon dicoba di browser, dan seluruh foto memakai ukuran intrinsik serta format WebP.
 - R-29, R-31 PASS: bingkai pilihan foto mengikuti palet hijau yang ada; foto tambahan menambah sudut pandang produk tanpa mengubah arah visual.
 - Untouched blocks: alur keranjang dan checkout tetap sama.
+
+## Tambahan: deskripsi produk
+
+- R-02, R-15, R-16 PASS: deskripsi memakai kalimat singkat tentang bahan dan tekstur, tanpa slogan generik atau em dash.
+- R-23, R-38 PASS: banner halaman menyebut deskripsi produk masih dummy; tidak ada klaim tentang resep atau kualitas toko tertentu.
+- R-03, R-25 PASS: deskripsi mengikuti lebar kartu dan warna teks yang sudah dipakai; empat kartu diperiksa pada pratinjau desktop.
+- R-26, R-35 PASS: tombol dan galeri tetap berada pada kartu; build Astro berhasil dan halaman pratinjau dimuat.
+- R-05, R-31 PASS: teks tambahan membantu keputusan pembeli tanpa menambah bagian halaman yang tidak perlu.
+- Untouched blocks: foto, keranjang, dan checkout tetap sama.

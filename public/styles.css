@@ -11,6 +11,9 @@
 .gallery-choice[aria-pressed=true]{border-color:#18372b}
 .gallery-choice:hover{border-color:#a53d23;transform:translateY(-2px)}
 .gallery-choice:active{transform:translateY(1px)}
+.product{display:flex;flex-direction:column}
+.product .product-description{margin:12px 0 20px;color:#3d5748;font-size:.91rem;line-height:1.6}
+.product .add-button{margin-top:auto}
 .cart-trigger{min-height:44px;padding:8px 12px;border:1px solid #18372b;border-radius:3px;background:#18372b;color:#fff;font-weight:700;white-space:nowrap}
 .cart-trigger:hover{background:#295640}
 .cart-trigger:active{transform:translateY(1px)}

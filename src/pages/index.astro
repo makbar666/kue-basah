@@ -1,9 +1,9 @@
 ---
 const cakes = [
-  { name: 'Klepon', detail: 'Kelapa parut & gula merah', kind: 'Manis', images: ['/images/klepon.webp', '/images/klepon-2.webp'] },
-  { name: 'Dadar gulung', detail: 'Pandan & unti kelapa', kind: 'Manis', images: ['/images/dadar.webp', '/images/dadar-2.webp'] },
-  { name: 'Lemper ayam', detail: 'Ketan gurih & ayam suwir', kind: 'Gurih', images: ['/images/lemper.webp', '/images/lemper-2.webp'] },
-  { name: 'Kue lapis', detail: 'Lapis lembut warna warni', kind: 'Manis', images: ['/images/lapis.webp', '/images/lapis-2.webp'] },
+  { name: 'Klepon', detail: 'Kelapa parut & gula merah', description: 'Bola ketan berlapis kelapa parut dengan isian gula merah yang lumer saat digigit.', kind: 'Manis', images: ['/images/klepon.webp', '/images/klepon-2.webp'] },
+  { name: 'Dadar gulung', detail: 'Pandan & unti kelapa', description: 'Kulit dadar pandan membungkus unti kelapa manis. Lembut di luar, berserat di bagian isi.', kind: 'Manis', images: ['/images/dadar.webp', '/images/dadar-2.webp'] },
+  { name: 'Lemper ayam', detail: 'Ketan gurih & ayam suwir', description: 'Ketan dengan isian ayam suwir, dibungkus daun pisang agar mudah dibawa dan dinikmati.', kind: 'Gurih', images: ['/images/lemper.webp', '/images/lemper-2.webp'] },
+  { name: 'Kue lapis', detail: 'Lapis lembut warna warni', description: 'Potongan kue kukus berlapis dengan tekstur kenyal dan rasa manis ringan di tiap lapisnya.', kind: 'Manis', images: ['/images/lapis.webp', '/images/lapis-2.webp'] },
 ];
 ---
 <!doctype html>
@@ -40,7 +40,9 @@ const cakes = [
             {cake.images.map((image, index) => <button class="gallery-choice" type="button" data-image={image} data-name={cake.name} data-index={index + 1} aria-label={`Lihat foto ${index + 1} ${cake.name}`} aria-pressed={index === 0}><img src={image} width="1254" height="1254" loading="lazy" alt="" /></button>)}
           </div>
         </div>
-        <div class="product-meta"><div><h3>{cake.name}</h3><p>{cake.detail}</p></div><small>{cake.kind}</small></div><button class="add-button" type="button" data-add={cake.name} aria-label={`Masukkan ${cake.name} ke keranjang`}>Masukkan ke keranjang</button>
+        <div class="product-meta"><div><h3>{cake.name}</h3><p>{cake.detail}</p></div><small>{cake.kind}</small></div>
+        <p class="product-description">{cake.description}</p>
+        <button class="add-button" type="button" data-add={cake.name} aria-label={`Masukkan ${cake.name} ke keranjang`}>Masukkan ke keranjang</button>
       </article>)}</div>
       <p class="empty" id="empty" hidden>Belum ada contoh kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.</p>
     </section>
