@@ -126,3 +126,12 @@ Design Read: logo Om Saf Kue dari pemilik menetapkan hitam dan kuning sebagai wa
 - R-19 PASS: animasi masuk dialog singkat dan berhenti pada prefers-reduced-motion.
 - R-35, R-40 PASS: build Astro berhasil; buka, ganti foto, tambah ke keranjang, dan Escape diuji di browser; gambar dialog memiliki ukuran intrinsik.
 - Untouched blocks: kategori, checkout WhatsApp, dan identitas Om Saf Kue tetap sesuai pemeriksaan sebelumnya.
+
+## Tambahan: perbaikan responsif katalog
+
+- R-03 PASS: katalog memakai satu kolom sampai 560 px, dua kolom pada lebar menengah sampai 1150 px, dan empat kolom ketika lebar cukup.
+- R-03, R-39 PASS: tombol filter dan jumlah berukuran sedikitnya 44 px; pilihan foto tetap dapat diketuk.
+- R-27, C-4 PASS: dialog detail memakai foto yang lebih pendek serta tinggi mengikuti viewport dinamis pada ponsel; konten panjang dapat digulir.
+- R-35 PASS: build Astro berhasil. Pada viewport 316, 470, 556, 596, 897, 996, 1147, dan 1436 px, jumlah kolom dan luapan horizontal diperiksa di browser; tidak ada luapan.
+- R-05, R-31 PASS: breakpoint mengikuti lebar minimum kartu yang masih terbaca pada screenshot pemilik, bukan daftar ukuran perangkat.
+- Untouched blocks: isi produk, foto, galeri, keranjang, dan checkout tidak berubah.

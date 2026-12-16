@@ -132,3 +132,25 @@ footer .brand img{width:44px;height:44px}
   .detail-content{padding:4px 2px 2px}
   .detail-content h2{font-size:2.8rem}
 }
+
+/* The catalog needs one readable card per row once two columns fall below 260px each. */
+.filters button,.quantity button{min-height:44px}
+.quantity button{min-width:44px}
+nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+@media(min-width:561px) and (max-width:1150px){
+  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  nav .nav-cta{display:none}
+  .product-dialog,.cart-dialog{max-height:calc(100dvh - 24px)}
+  .product-dialog-inner,.cart-shell{max-height:calc(100dvh - 26px)}
+  .detail-image{aspect-ratio:4/3;max-height:300px}
+}
+@media(max-width:560px){
+  .section-heading h2,.section-top h2{font-size:clamp(2.45rem,10vw,3.2rem)}
+  .products{grid-template-columns:minmax(0,1fr);gap:40px}
+  .product-meta{display:flex;align-items:flex-start}
+  .product small{margin-top:0}
+  .product .product-description{font-size:1rem;line-height:1.6}
+  .gallery-choice{width:56px;height:56px}
+}
