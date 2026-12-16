@@ -30,3 +30,7 @@ Situs ini masih contoh: keranjang tersimpan di browser pengunjung, tidak ada bas
 ## Gerak antarmuka
 
 Hero masuk saat halaman dibuka; katalog, kartu kue, bagian cerita, dan footer bergerak saat terlihat. Tombol, keranjang, dan langkah checkout memberi respons singkat. Semua gerak non-esensial berhenti ketika pengunjung memilih pengurangan gerak di sistem operasi.
+
+## Galeri foto produk
+
+Setiap kue memiliki dua foto dummy. Klik foto mini di bawah gambar utama untuk melihat sudut pengambilan lain. Foto pengganti disimpan di `public/images` dengan akhiran `-2.webp`.

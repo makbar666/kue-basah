@@ -87,3 +87,13 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - R-26, R-35 PASS: tombol keranjang masih membuka dialog, dan build Astro berhasil setelah perubahan.
 - R-05, R-31 PASS: pola gerak berbeda mengikuti tugas: hero bertahap, kartu muncul saat terlihat, cerita masuk dari samping, dan langkah checkout bergeser pendek.
 - Untouched blocks: konten produk, harga, metode checkout, dan foto tidak berubah.
+
+## Tambahan: galeri foto produk
+
+- R-23, R-38 PASS: empat foto baru merupakan gambar dummy yang dibuat khusus untuk jenis kue terkait dan tetap diberi label dummy.
+- R-03, R-25, R-39 PASS: pilihan foto berupa tombol berukuran sedikitnya 44 px, memiliki nama aksesibel, penanda aktif dengan garis tepi, serta fokus keyboard.
+- R-26, C-2 PASS: memilih foto mini mengganti gambar utama dan teks alternatif; tiap tombol memiliki aksi nyata.
+- R-19, R-39 PASS: pergantian foto memakai transisi 260 ms yang tidak berjalan saat prefers-reduced-motion aktif.
+- R-35, R-40 PASS: build Astro berhasil, pilihan foto kedua Klepon dicoba di browser, dan seluruh foto memakai ukuran intrinsik serta format WebP.
+- R-29, R-31 PASS: bingkai pilihan foto mengikuti palet hijau yang ada; foto tambahan menambah sudut pandang produk tanpa mengubah arah visual.
+- Untouched blocks: alur keranjang dan checkout tetap sama.

@@ -1,9 +1,9 @@
 ---
 const cakes = [
-  { name: 'Klepon', detail: 'Kelapa parut & gula merah', kind: 'Manis', image: '/images/klepon.webp' },
-  { name: 'Dadar gulung', detail: 'Pandan & unti kelapa', kind: 'Manis', image: '/images/dadar.webp' },
-  { name: 'Lemper ayam', detail: 'Ketan gurih & ayam suwir', kind: 'Gurih', image: '/images/lemper.webp' },
-  { name: 'Kue lapis', detail: 'Lapis lembut warna warni', kind: 'Manis', image: '/images/lapis.webp' },
+  { name: 'Klepon', detail: 'Kelapa parut & gula merah', kind: 'Manis', images: ['/images/klepon.webp', '/images/klepon-2.webp'] },
+  { name: 'Dadar gulung', detail: 'Pandan & unti kelapa', kind: 'Manis', images: ['/images/dadar.webp', '/images/dadar-2.webp'] },
+  { name: 'Lemper ayam', detail: 'Ketan gurih & ayam suwir', kind: 'Gurih', images: ['/images/lemper.webp', '/images/lemper-2.webp'] },
+  { name: 'Kue lapis', detail: 'Lapis lembut warna warni', kind: 'Manis', images: ['/images/lapis.webp', '/images/lapis-2.webp'] },
 ];
 ---
 <!doctype html>
@@ -33,7 +33,15 @@ const cakes = [
     <aside class="notice" aria-label="Catatan contoh"><div class="wrap notice-inner"><span><strong>Halaman contoh.</strong> Nama merek, deskripsi, dan foto produk masih dummy.</span><span>Harga belum tersedia; checkout ini mencatat permintaan pesanan tanpa total biaya.</span></div></aside>
     <section class="wrap catalog" id="katalog" aria-labelledby="catalog-title">
       <div class="section-top"><div><p class="eyebrow">Pilihan rasa</p><h2 id="catalog-title">Kenalan dengan kuenya.</h2><p class="section-desc">Mulai dari manisnya kelapa sampai gurihnya ketan. Pilih kategori untuk melihat isi katalog contoh.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button><button type="button" data-filter="Manis" aria-pressed="false">Manis</button><button type="button" data-filter="Gurih" aria-pressed="false">Gurih</button></div></div>
-      <div class="products">{cakes.map((cake) => <article class="product" data-kind={cake.kind}><div class="product-image"><img src={cake.image} width="1254" height="1254" loading="lazy" alt={`Foto dummy ${cake.name}`} /></div><div class="product-meta"><div><h3>{cake.name}</h3><p>{cake.detail}</p></div><small>{cake.kind}</small></div><button class="add-button" type="button" data-add={cake.name} aria-label={`Masukkan ${cake.name} ke keranjang`}>Masukkan ke keranjang</button></article>)}</div>
+      <div class="products">{cakes.map((cake) => <article class="product" data-kind={cake.kind}>
+        <div class="product-gallery">
+          <div class="product-image"><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" alt={`Foto dummy ${cake.name}, tampilan 1`} /></div>
+          <div class="gallery-choices" role="group" aria-label={`Pilih foto ${cake.name}`}>
+            {cake.images.map((image, index) => <button class="gallery-choice" type="button" data-image={image} data-name={cake.name} data-index={index + 1} aria-label={`Lihat foto ${index + 1} ${cake.name}`} aria-pressed={index === 0}><img src={image} width="1254" height="1254" loading="lazy" alt="" /></button>)}
+          </div>
+        </div>
+        <div class="product-meta"><div><h3>{cake.name}</h3><p>{cake.detail}</p></div><small>{cake.kind}</small></div><button class="add-button" type="button" data-add={cake.name} aria-label={`Masukkan ${cake.name} ke keranjang`}>Masukkan ke keranjang</button>
+      </article>)}</div>
       <p class="empty" id="empty" hidden>Belum ada contoh kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.</p>
     </section>
     <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Ini rancangan awal katalog untuk penjual kue basah. Saat foto, harga, dan informasi toko tersedia, konten contoh bisa diganti dengan produk sebenarnya.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>
@@ -73,6 +81,7 @@ const cakes = [
     }));
   </script>
   <script src="../scripts/cart.ts"></script>
+  <script src="../scripts/gallery.ts"></script>
   <script src="../scripts/motion.ts"></script>
 </body>
 </html>
