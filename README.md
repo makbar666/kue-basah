@@ -26,3 +26,7 @@ Impor repository GitHub ini melalui **Add New > Project** dan pilih framework **
 ## Gerak antarmuka
 
 Hero masuk saat halaman dibuka; katalog, kartu kue, cerita, dan footer bergerak saat terlihat. Tombol, keranjang, dan langkah checkout memberi respons singkat. Gerak non-esensial dimatikan saat pengunjung memilih pengurangan gerak di sistem operasi.
+
+## Detail produk
+
+Klik foto, nama, atau area kartu kue untuk membuka dialog detail. Dialog menampilkan dua foto, kategori, bahan, deskripsi, dan tombol untuk memasukkan kue ke keranjang. Tombol Escape menutup dialog dan mengembalikan fokus ke produk.

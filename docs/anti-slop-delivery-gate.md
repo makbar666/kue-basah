@@ -116,3 +116,13 @@ Design Read: logo Om Saf Kue dari pemilik menetapkan hitam dan kuning sebagai wa
 - R-35, R-40 PASS: build Astro berhasil; logo termuat, judul halaman benar, tujuan WhatsApp diperiksa di browser, dan tidak ada luapan horizontal pada viewport desktop.
 - R-01, R-12, R-29, R-31 PASS: bidang kuning header/footer, teks hitam, aksen merah, dan bayangan datar hero mengulang warna logo dengan tujuan hierarki yang jelas.
 - Untouched blocks: foto contoh, galeri, filter, dan penyimpanan keranjang tetap bekerja seperti sebelumnya.
+
+## Tambahan: dialog detail produk
+
+- R-23, R-38 PASS: dialog menampilkan foto dan deskripsi contoh yang sudah ada pada kartu; tidak menambah harga atau klaim baru.
+- R-24, R-26, C-2 PASS: foto dan nama membuka dialog; pilihan foto mengganti gambar; tombol tambah memasukkan produk ke keranjang.
+- R-03, R-25, R-39 PASS: dialog memakai elemen native, lebar responsif, tombol Tutup yang terlihat, dan warna hitam pada krem/kuning dengan kontras memadai.
+- R-32, C-4 PASS: Escape menutup dialog dan fokus kembali ke tombol produk; dialog dapat digulir pada layar sempit.
+- R-19 PASS: animasi masuk dialog singkat dan berhenti pada prefers-reduced-motion.
+- R-35, R-40 PASS: build Astro berhasil; buka, ganti foto, tambah ke keranjang, dan Escape diuji di browser; gambar dialog memiliki ukuran intrinsik.
+- Untouched blocks: kategori, checkout WhatsApp, dan identitas Om Saf Kue tetap sesuai pemeriksaan sebelumnya.

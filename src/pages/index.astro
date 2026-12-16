@@ -35,12 +35,12 @@ const cakes = [
       <div class="section-top"><div><p class="eyebrow">Pilihan rasa</p><h2 id="catalog-title">Kenalan dengan kuenya.</h2><p class="section-desc">Mulai dari manisnya kelapa sampai gurihnya ketan. Pilih kategori untuk melihat isi katalog contoh.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button><button type="button" data-filter="Manis" aria-pressed="false">Manis</button><button type="button" data-filter="Gurih" aria-pressed="false">Gurih</button></div></div>
       <div class="products">{cakes.map((cake) => <article class="product" data-kind={cake.kind}>
         <div class="product-gallery">
-          <div class="product-image"><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" alt={`Foto dummy ${cake.name}, tampilan 1`} /></div>
+          <button class="product-image product-open" type="button" data-detail-open aria-label={`Lihat detail ${cake.name}`}><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" alt="" /><span class="photo-detail-label" aria-hidden="true">Lihat detail</span></button>
           <div class="gallery-choices" role="group" aria-label={`Pilih foto ${cake.name}`}>
             {cake.images.map((image, index) => <button class="gallery-choice" type="button" data-image={image} data-name={cake.name} data-index={index + 1} aria-label={`Lihat foto ${index + 1} ${cake.name}`} aria-pressed={index === 0}><img src={image} width="1254" height="1254" loading="lazy" alt="" /></button>)}
           </div>
         </div>
-        <div class="product-meta"><div><h3>{cake.name}</h3><p>{cake.detail}</p></div><small>{cake.kind}</small></div>
+        <div class="product-meta"><div><h3><button class="product-title-button" type="button" data-detail-open>{cake.name}</button></h3><p>{cake.detail}</p></div><small>{cake.kind}</small></div>
         <p class="product-description">{cake.description}</p>
         <button class="add-button" type="button" data-add={cake.name} aria-label={`Masukkan ${cake.name} ke keranjang`}>Masukkan ke keranjang</button>
       </article>)}</div>
@@ -49,6 +49,27 @@ const cakes = [
     <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Pilih kue yang diinginkan, atur jumlahnya di keranjang, lalu kirim rincian pesanan ke WhatsApp Om Saf Kue. Harga dan ketersediaan dapat dikonfirmasi langsung di sana.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>
   </main>
   <footer><div class="wrap footer-inner"><span class="brand"><img src="/om-saf-kue-logo.png" width="507" height="527" loading="lazy" alt="" />Om Saf Kue</span><span>Katalog kue basah · Foto dan deskripsi produk contoh</span></div></footer>
+  <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-detail-title">
+    <button class="close-button detail-close" type="button" id="product-close">Tutup</button>
+    <div class="product-dialog-inner">
+      <div class="product-gallery detail-gallery">
+        <div class="detail-image"><img class="gallery-main" src="/images/klepon.webp" width="1254" height="1254" alt="Foto dummy Klepon, tampilan 1" /></div>
+        <div class="gallery-choices" role="group" aria-label="Pilih foto produk">
+          <button class="gallery-choice" type="button" data-image="/images/klepon.webp" data-name="Klepon" data-index="1" aria-label="Lihat foto 1 Klepon" aria-pressed="true"><img src="/images/klepon.webp" width="1254" height="1254" alt="" /></button>
+          <button class="gallery-choice" type="button" data-image="/images/klepon-2.webp" data-name="Klepon" data-index="2" aria-label="Lihat foto 2 Klepon" aria-pressed="false"><img src="/images/klepon-2.webp" width="1254" height="1254" alt="" /></button>
+        </div>
+      </div>
+      <div class="detail-content">
+        <p class="eyebrow">Detail kue</p>
+        <h2 id="product-detail-title">Klepon</h2>
+        <p class="detail-kind" id="product-detail-kind">Manis</p>
+        <p class="detail-flavor" id="product-detail-flavor">Kelapa parut & gula merah</p>
+        <p class="detail-description" id="product-detail-description">Bola ketan berlapis kelapa parut dengan isian gula merah yang lumer saat digigit.</p>
+        <p class="detail-price">Harga dan ketersediaan dikonfirmasi lewat WhatsApp.</p>
+        <button class="button detail-add" type="button" id="product-detail-add">Masukkan ke keranjang</button>
+      </div>
+    </div>
+  </dialog>
   <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp="6281375259962">
     <div class="cart-shell">
       <div class="cart-header"><div><p class="eyebrow">Pesanan Anda</p><h2 id="cart-title">Keranjang</h2></div><button class="close-button" id="cart-close" type="button" aria-label="Tutup keranjang">Tutup</button></div>
@@ -84,6 +105,7 @@ const cakes = [
   </script>
   <script src="../scripts/cart.ts"></script>
   <script src="../scripts/gallery.ts"></script>
+  <script src="../scripts/product-detail.ts"></script>
   <script src="../scripts/motion.ts"></script>
 </body>
 </html>
