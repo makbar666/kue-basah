@@ -11,10 +11,10 @@ const cakes = [
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f8f3e9" />
-  <meta name="description" content="Contoh katalog kue basah tradisional." />
-  <title>Rasa Rumah | Contoh Katalog Kue Basah</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#f7d638" />
+  <meta name="description" content="Katalog kue basah Om Saf Kue. Lihat pilihan kue dan siapkan pesanan melalui WhatsApp." />
+  <title>Om Saf Kue | Katalog Kue Basah</title>
+  <link rel="icon" type="image/png" href="/om-saf-kue-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@500;600&display=swap" rel="stylesheet" />
@@ -22,7 +22,7 @@ const cakes = [
 </head>
 <body>
   <header class="site-header"><div class="wrap header-inner">
-    <a class="brand" href="#atas" aria-label="Rasa Rumah, kembali ke atas">rasa<span>rumah.</span></a>
+    <a class="brand" href="#atas" aria-label="Om Saf Kue, kembali ke atas"><img src="/om-saf-kue-logo.png" width="507" height="527" alt="" />Om Saf Kue</a>
     <nav aria-label="Navigasi utama"><a href="#cerita">Tentang konsep</a><a class="nav-cta" href="#katalog">Lihat katalog</a><button class="cart-trigger" id="cart-trigger" type="button" aria-haspopup="dialog">Keranjang <span id="cart-count">0</span></button></nav>
   </div></header>
   <main id="atas">
@@ -30,7 +30,7 @@ const cakes = [
       <div class="hero-content"><p class="eyebrow">Contoh katalog kue basah</p><h1 id="hero-title">Rasa kecil, <em>cerita besar.</em></h1><p class="lead">Jajanan pasar yang akrab di ingatan. Jelajahi pilihan kue basah untuk menemukan rasa yang ingin dibawa ke meja hari ini.</p><a class="button" href="#katalog">Lihat pilihan kue</a></div>
       <div class="hero-art"><img src="/images/klepon.webp" width="1254" height="1254" fetchpriority="high" alt="Foto dummy klepon hijau bertabur kelapa dalam piring" /><span>dibuat untuk dinikmati bersama</span></div>
     </section>
-    <aside class="notice" aria-label="Catatan contoh"><div class="wrap notice-inner"><span><strong>Halaman contoh.</strong> Nama merek, deskripsi, dan foto produk masih dummy.</span><span>Harga belum tersedia; checkout ini mencatat permintaan pesanan tanpa total biaya.</span></div></aside>
+    <aside class="notice" aria-label="Catatan contoh"><div class="wrap notice-inner"><span><strong>Catatan katalog.</strong> Deskripsi dan foto produk masih contoh.</span><span>Harga dan ketersediaan dikonfirmasi lewat WhatsApp.</span></div></aside>
     <section class="wrap catalog" id="katalog" aria-labelledby="catalog-title">
       <div class="section-top"><div><p class="eyebrow">Pilihan rasa</p><h2 id="catalog-title">Kenalan dengan kuenya.</h2><p class="section-desc">Mulai dari manisnya kelapa sampai gurihnya ketan. Pilih kategori untuk melihat isi katalog contoh.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button><button type="button" data-filter="Manis" aria-pressed="false">Manis</button><button type="button" data-filter="Gurih" aria-pressed="false">Gurih</button></div></div>
       <div class="products">{cakes.map((cake) => <article class="product" data-kind={cake.kind}>
@@ -46,10 +46,10 @@ const cakes = [
       </article>)}</div>
       <p class="empty" id="empty" hidden>Belum ada contoh kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.</p>
     </section>
-    <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Ini rancangan awal katalog untuk penjual kue basah. Saat foto, harga, dan informasi toko tersedia, konten contoh bisa diganti dengan produk sebenarnya.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>
+    <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Pilih kue yang diinginkan, atur jumlahnya di keranjang, lalu kirim rincian pesanan ke WhatsApp Om Saf Kue. Harga dan ketersediaan dapat dikonfirmasi langsung di sana.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>
   </main>
-  <footer><div class="wrap footer-inner"><span class="brand">rasa<span>rumah.</span></span><span>Konsep katalog kue basah · Konten dummy</span></div></footer>
-  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp="">
+  <footer><div class="wrap footer-inner"><span class="brand"><img src="/om-saf-kue-logo.png" width="507" height="527" loading="lazy" alt="" />Om Saf Kue</span><span>Katalog kue basah · Foto dan deskripsi produk contoh</span></div></footer>
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp="6281375259962">
     <div class="cart-shell">
       <div class="cart-header"><div><p class="eyebrow">Pesanan Anda</p><h2 id="cart-title">Keranjang</h2></div><button class="close-button" id="cart-close" type="button" aria-label="Tutup keranjang">Tutup</button></div>
       <div id="cart-view">
@@ -65,8 +65,8 @@ const cakes = [
         <label for="buyer-name">Nama pemesan</label><input id="buyer-name" name="name" autocomplete="name" maxlength="80" required />
         <label for="buyer-phone">Nomor WhatsApp pemesan</label><input id="buyer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required />
         <label for="buyer-note">Catatan pesanan (opsional)</label><textarea id="buyer-note" name="note" rows="3" maxlength="500" placeholder="Contoh: tanggal kebutuhan atau pertanyaan untuk penjual"></textarea>
-        <button class="button checkout-submit" type="submit" id="checkout-submit">Siapkan pesanan</button>
-        <p class="checkout-help" id="checkout-help">Mode contoh: pesanan hanya ditampilkan di browser dan tidak dikirim.</p>
+        <button class="button checkout-submit" type="submit" id="checkout-submit">Lanjut ke WhatsApp</button>
+        <p class="checkout-help" id="checkout-help">WhatsApp akan membuka rincian pesanan. Tekan kirim di sana untuk menghubungi Om Saf Kue.</p>
       </form>
       <div id="checkout-success" hidden role="status"><h3>Rincian pesanan siap.</h3><p>Ini masih mode contoh. Pesanan belum dikirim ke penjual.</p><pre id="order-output"></pre><button class="button" id="checkout-done" type="button">Kembali ke katalog</button></div>
     </div>

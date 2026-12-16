@@ -1,7 +1,7 @@
 type Cart = Record<string, number>;
 
 const catalog = ['Klepon', 'Dadar gulung', 'Lemper ayam', 'Kue lapis'];
-const storageKey = 'rasa-rumah-cart-v1';
+const storageKey = 'om-saf-kue-cart-v1';
 const dialog = document.querySelector<HTMLDialogElement>('#cart-dialog')!;
 const trigger = document.querySelector<HTMLButtonElement>('#cart-trigger')!;
 const count = document.querySelector<HTMLElement>('#cart-count')!;
@@ -14,10 +14,11 @@ const checkoutForm = document.querySelector<HTMLFormElement>('#checkout-form')!;
 const checkoutSummary = document.querySelector<HTMLElement>('#checkout-summary')!;
 const checkoutSuccess = document.querySelector<HTMLElement>('#checkout-success')!;
 const orderOutput = document.querySelector<HTMLElement>('#order-output')!;
+const sellerPhone = dialog.dataset.whatsapp?.replace(/\D/g, '') || '';
 let cart: Cart = {};
 
 try {
-  const saved = JSON.parse(localStorage.getItem(storageKey) || '{}') as Record<string, unknown>;
+  const saved = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem('rasa-rumah-cart-v1') || '{}') as Record<string, unknown>;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
     for (const name of catalog) {
       const value = saved[name];
@@ -26,6 +27,11 @@ try {
   }
 } catch {
   cart = {};
+}
+
+if (!sellerPhone) {
+  document.querySelector<HTMLButtonElement>('#checkout-submit')!.textContent = 'Siapkan pesanan';
+  document.querySelector<HTMLElement>('#checkout-help')!.textContent = 'Mode contoh: pesanan hanya ditampilkan di browser dan tidak dikirim.';
 }
 
 function save() {
@@ -147,7 +153,6 @@ checkoutForm.addEventListener('submit', event => {
   if (!name || !phone) return;
   const lines = ['Halo, saya ingin memesan kue basah:', ...catalog.filter(item => cart[item]).map(item => `- ${cart[item]} × ${item}`), '', `Nama: ${name}`, `WhatsApp: ${phone}`, ...(note ? [`Catatan: ${note}`] : []), '', 'Mohon konfirmasi harga dan ketersediaan.'];
   const message = lines.join('\n');
-  const sellerPhone = dialog.dataset.whatsapp?.replace(/\D/g, '') || '';
   if (sellerPhone) {
     window.location.href = `https://wa.me/${sellerPhone}?text=${encodeURIComponent(message)}`;
     return;

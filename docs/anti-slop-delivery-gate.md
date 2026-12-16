@@ -1,6 +1,6 @@
 # Anti Slop Delivery Gate
 
-Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, merah bata; tipografi serif untuk rasa tradisional; foto dummy hasil imagegen. ENERGY 2 / RHYTHM 2 / MOTION 3. Fokus utama: judul dan foto klepon. Aksen merah bata dipakai pada kata kunci dan identitas. Motif identitas: lengkung piring dan daun pandan.
+Design Read: logo Om Saf Kue dari pemilik menetapkan hitam dan kuning sebagai warna utama, krem sebagai latar, dan merah baju pada logo sebagai aksen. Fraunces memberi karakter kue tradisional; DM Sans menjaga keterbacaan. ENERGY 2 / RHYTHM 2 / MOTION 3. Fokus awal: judul, foto klepon, dan logo bundar.
 
 ## Hard Gate
 
@@ -8,19 +8,19 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - R-03 PASS: halaman memakai grid responsif dan batas lebar kontainer; screenshot mobile tidak menunjukkan luapan horizontal.
 - R-17 PASS: tidak ada statistik.
 - R-18 PASS: tidak ada testimoni.
-- R-23 PASS: semua foto diberi label dummy; identitas merek juga dijelaskan sebagai contoh.
+- R-23 PASS: logo dan nama merek diberikan pemilik; foto dan deskripsi produk ditandai sebagai contoh.
 - R-24 PASS: semua tautan navigasi menuju ID yang ada pada halaman.
-- R-25 PASS: teks utama hijau tua pada krem dan teks balik putih pada hijau tua; label sekunder tetap gelap.
+- R-25 PASS: teks hitam pada krem atau kuning, teks kuning pada hitam, dan teks sekunder cokelat gelap.
 - R-26 PASS: filter mengubah daftar, tautan melompat ke bagian yang ada.
 - R-27 PASS: tidak ada pengambilan data asinkron; daftar contoh tersedia saat halaman dimuat dan pesan kosong disiapkan untuk hasil filter kosong.
 - R-28 PASS: tidak ada FAQ.
 - R-32 PASS: kontrol native dapat diakses dengan keyboard; focus-visible diberi outline.
-- R-33 PASS: semua fitur ditulis langsung dalam sumber Astro, CSS, dan SVG.
+- R-33 PASS: semua fitur ditulis langsung dalam sumber Astro, CSS, dan TypeScript.
 - R-34 PASS: tidak ada pengalih tema.
 - R-35 PASS: build berhasil; filter dan tautan yang terlihat pada viewport mobile dicoba di Pane browser.
 - R-36 PASS: tidak ada klaim keamanan, performa, atau pelanggan.
-- R-37 PASS: arah editorial hangat dipilih pemilik sebelum desain dibuat.
-- R-38 PASS: merek, deskripsi, dan foto ditandai sebagai dummy; harga dan pemesanan tidak dikarang.
+- R-37 PASS: konsep editorial hangat dipilih pemilik, lalu warna diperbarui mengikuti logo yang diberikan.
+- R-38 PASS: merek dan nomor kontak berasal dari logo pemilik; deskripsi dan foto disebut contoh; harga tidak dikarang.
 - R-39 PASS: dokumen berbahasa Indonesia, judul dan landmark tersedia; gambar memiliki alt; tombol native memiliki state hover, active, focus.
 - R-40 PASS: semua gambar memiliki ukuran, foto hero memakai fetchpriority high, gambar katalog lazy; tidak ada skrip pihak ketiga yang memblokir render.
 
@@ -33,7 +33,7 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - R-08 PASS: tidak memakai panah dekoratif.
 - R-09 PASS: tidak memakai badge dekoratif.
 - R-10 PASS: tidak memakai glassmorphism.
-- R-12 PASS: tidak memakai bayangan pada kartu atau foto hero.
+- R-12 PASS: bayangan datar kuning pada foto hero mengulang warna logo; kartu produk tidak memakai bayangan.
 - R-13 PASS: tidak memakai glow.
 - R-14 PASS: kartu produk seragam agar daftar kue mudah dibandingkan; bagian hero dan cerita memiliki komposisi berbeda.
 - R-19 PASS: gerak masuk hero, reveal saat scroll, respons hover, dan transisi checkout mendukung prefers-reduced-motion; seluruh animasi singkat dan tidak berulang.
@@ -45,7 +45,7 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - Consistency PASS: hero besar, daftar katalog teratur, dan blok cerita gelap memberi variasi ritme.
 - Focal point PASS: judul besar dan piring klepon menjadi fokus awal.
 - Whitespace PASS: jarak memisahkan hero, penjelasan dummy, katalog, dan cerita.
-- Accent PASS: merah bata dipakai secukupnya untuk identitas dan penekanan judul.
+- Accent PASS: merah dari baju pada logo dipakai secukupnya untuk penekanan judul dan label.
 - Motif PASS: bentuk daun dan piring muncul pada seluruh foto kue.
 - Design Read PASS: arah desain dan dials dicatat di bagian awal laporan ini.
 
@@ -60,9 +60,9 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - R-11 PASS: radius berbeda untuk gambar hero dan tombol; kartu produk tidak dibulatkan.
 - R-15 PASS: CTA spesifik: “Lihat pilihan kue”.
 - R-16 PASS: tidak ada jargon pemasaran AI.
-- R-20 PASS: foto kue, bahasa, dan warna pandan memberi identitas khusus.
-- R-21 PASS: tema terang dipilih untuk nuansa editorial hangat.
-- R-29 PASS: palet inti hijau dan krem dengan satu aksen merah bata.
+- R-20 PASS: logo bundar Om Saf Kue, foto kue, serta warna kuning dan hitam memberi identitas khusus.
+- R-21 PASS: tema terang mengikuti bidang putih dan kuning pada logo.
+- R-29 PASS: palet inti hitam, kuning, dan krem dengan satu aksen merah dari logo.
 - R-30 PASS: komposisi tidak mengikuti tiruan produk perangkat lunak populer.
 - R-31 PASS: tiap keputusan utama dijelaskan dalam Design Read dan Purpose Gate.
 
@@ -95,7 +95,7 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - R-26, C-2 PASS: memilih foto mini mengganti gambar utama dan teks alternatif; tiap tombol memiliki aksi nyata.
 - R-19, R-39 PASS: pergantian foto memakai transisi 260 ms yang tidak berjalan saat prefers-reduced-motion aktif.
 - R-35, R-40 PASS: build Astro berhasil, pilihan foto kedua Klepon dicoba di browser, dan seluruh foto memakai ukuran intrinsik serta format WebP.
-- R-29, R-31 PASS: bingkai pilihan foto mengikuti palet hijau yang ada; foto tambahan menambah sudut pandang produk tanpa mengubah arah visual.
+- R-29, R-31 PASS: bingkai pilihan foto mengikuti palet hitam yang ada; foto tambahan menambah sudut pandang produk tanpa mengubah arah visual.
 - Untouched blocks: alur keranjang dan checkout tetap sama.
 
 ## Tambahan: deskripsi produk
@@ -106,3 +106,13 @@ Design Read: konsep editorial hangat dari pemilik; warna hijau pandan, krem, mer
 - R-26, R-35 PASS: tombol dan galeri tetap berada pada kartu; build Astro berhasil dan halaman pratinjau dimuat.
 - R-05, R-31 PASS: teks tambahan membantu keputusan pembeli tanpa menambah bagian halaman yang tidak perlu.
 - Untouched blocks: foto, keranjang, dan checkout tetap sama.
+
+## Revisi identitas Om Saf Kue
+
+- R-23, R-37 PASS: nama, logo, dan nomor kontak berasal dari gambar pemilik; arah warna hitam, kuning, dan merah mengikuti logo tersebut.
+- R-25 PASS: rasio kontras hitam pada kuning 12,25:1, merah pada krem 7,08:1, dan merah pada kuning 5,13:1.
+- R-26, R-38 PASS: checkout membuka WhatsApp ke nomor yang tercetak pada logo dan menjelaskan bahwa pengunjung tetap perlu menekan Kirim; harga masih dikonfirmasi penjual.
+- R-32, R-39 PASS: logo di tautan header memiliki nama aksesibel dari teks Om Saf Kue; kontrol tetap memakai elemen native dan fokus terlihat.
+- R-35, R-40 PASS: build Astro berhasil; logo termuat, judul halaman benar, tujuan WhatsApp diperiksa di browser, dan tidak ada luapan horizontal pada viewport desktop.
+- R-01, R-12, R-29, R-31 PASS: bidang kuning header/footer, teks hitam, aksen merah, dan bayangan datar hero mengulang warna logo dengan tujuan hierarki yang jelas.
+- Untouched blocks: foto contoh, galeri, filter, dan penyimpanan keranjang tetap bekerja seperti sebelumnya.
