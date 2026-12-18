@@ -1,6 +1,13 @@
 ---
 import catalog from '../data/catalog.json';
-const cakes = catalog.products.filter(cake => cake.name && cake.images?.length);
+import { sql } from '../lib/database';
+let cakes = catalog.products.filter(cake => cake.name && cake.images?.length);
+try {
+  const rows = await sql`SELECT name, detail, description, kind, images FROM products ORDER BY position, name`;
+  cakes = rows;
+} catch {
+  // Local preview stays usable before the database is connected.
+}
 const kinds = [...new Set(cakes.map(cake => cake.kind))];
 const firstCake = cakes[0];
 ---

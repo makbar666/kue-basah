@@ -11,20 +11,22 @@ npm run dev
 
 Buka `http://localhost:4321`. Jalankan `npm run build` untuk membuat situs statis di `dist`.
 
-Data produk ada di `src/data/catalog.json`, foto di `public/images`, dan gaya halaman di `public/styles.css`. Setiap kue bisa memiliki satu atau lebih foto.
+Data awal ada di `src/data/catalog.json`; data aktif dibaca dari tabel `products` Neon. Foto disimpan di `public/images`, dan satu produk dapat memakai beberapa foto.
 
 ## Kelola katalog dari website
 
-Setelah konfigurasi login selesai, buka `https://domain-anda/admin/` dan masuk dengan akun GitHub yang memiliki akses tulis ke repository `makbar666/kue-basah`. Buka **Katalog → Daftar kue**, lalu tambah, ubah, urutkan, atau hapus produk. Setiap produk memerlukan nama, rasa/bahan singkat, deskripsi, kategori, dan minimal satu foto. Tekan **Publish** untuk menyimpan perubahan ke GitHub. Vercel akan membangun ulang situs dari commit tersebut; perubahan tidak langsung tampil sebelum deployment selesai.
+Buka `/admin/`, buat akun Neon Auth dengan email pemilik, lalu masuk. Endpoint server memeriksa token Neon Auth dan hanya mengizinkan alamat pada `ADMIN_EMAIL` untuk menyimpan katalog. Setelah login, Anda dapat mengubah nama, bahan, deskripsi, kategori, daftar foto, dan urutan produk. Perubahan disimpan langsung di Postgres dan segera dibaca halaman katalog; GitHub/Vercel tidak perlu membangun ulang setelah setiap edit.
 
-Admin memakai Decap CMS. Untuk mengaktifkan login pada deployment Vercel:
+Untuk menyiapkan database lokal dan mengisi empat produk awal, jalankan `npm run db:seed`. Di Vercel, set environment variables berikut lalu redeploy:
 
-1. Tentukan domain produksi yang akan dipakai (contoh: `https://kue-basah-mauve.vercel.app`).
-2. Di GitHub, buka **Settings → Developer settings → OAuth Apps → New OAuth App**. Isi Homepage URL dengan domain produksi dan Authorization callback URL dengan `https://domain-anda/api/callback`.
-3. Di Vercel Project Settings → Environment Variables, tambahkan `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, dan `CMS_SITE_URL` (URL produksi lengkap, tanpa slash di akhir). Simpan secret hanya di Vercel, jangan di repository.
-4. Redeploy proyek. Buka `/admin/` pada domain yang sama dengan `CMS_SITE_URL`. URL preview Vercel tidak dipakai untuk login admin.
+- `DATABASE_URL`: pooled URL Neon untuk query aplikasi.
+- `NEON_AUTH_BASE_URL` dan `NEON_AUTH_JWKS_URL`: URL yang dibuat saat Neon Auth diaktifkan.
+- `PUBLIC_NEON_AUTH_BASE_URL`: samakan dengan `NEON_AUTH_BASE_URL`; dipakai browser untuk login.
+- `ADMIN_EMAIL`: email terverifikasi yang diizinkan mengubah katalog.
 
-Hanya akun GitHub dengan izin tulis ke repository yang dapat mempublikasikan konten. Repo ini publik, sehingga permintaan OAuth dibatasi ke izin `public_repo`. Endpoint `/api/auth` dan `/api/callback` berjalan sebagai Vercel Functions dan tidak tersedia lewat `astro dev` biasa; uji login pada deployment Vercel.
+Login Neon Auth harus menerima origin situs produksi `https://kue-basah-mauve.vercel.app` di trusted origins. Pendaftaran akun dapat dilakukan dari `/admin/`, tetapi hanya email terverifikasi yang sama persis dengan `ADMIN_EMAIL` dapat membuka pengelola dan menyimpan perubahan. Atur `ADMIN_EMAIL` di Vercel ke email yang Anda gunakan untuk mendaftar. Untuk memindahkan admin ke email lain, ubah nilai tersebut di Vercel.
+
+Foto saat ini tetap disimpan di GitHub di `public/images`; admin mengubah daftar path foto, belum mengunggah file. Tambahkan file foto melalui GitHub sebelum memasukkan path baru seperti `/images/kue-baru.webp`.
 
 ## Keranjang dan checkout
 
@@ -34,7 +36,7 @@ Nomor tujuan berada pada atribut `data-whatsapp` di dialog `#cart-dialog` dalam 
 
 ## Deploy ke Vercel
 
-Impor repository GitHub ini melalui **Add New > Project** dan pilih framework **Astro**. Vercel mendeteksi build command `npm run build` dan output `dist` secara otomatis. Katalog publik tetap statis; variabel lingkungan di atas diperlukan untuk login admin.
+Impor repository GitHub ini melalui **Add New > Project** dan pilih framework **Astro**. Build menggunakan Astro Vercel adapter. Variabel lingkungan di atas diperlukan untuk membaca katalog dan login admin.
 
 ## Gerak antarmuka
 

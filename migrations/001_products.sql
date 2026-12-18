@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS products (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  detail TEXT NOT NULL,
+  description TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('Manis', 'Gurih')),
+  images JSONB NOT NULL DEFAULT '[]'::jsonb,
+  position INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

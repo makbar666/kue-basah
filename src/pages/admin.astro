@@ -1,0 +1,38 @@
+---
+import '../styles/admin.css';
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Kelola katalog | Om Saf Kue</title>
+  <link rel="icon" type="image/png" href="/om-saf-kue-logo.png" />
+</head>
+<body>
+  <main class="admin-shell">
+    <header><a href="/" class="admin-brand"><img src="/om-saf-kue-logo.png" alt="" /> Om Saf Kue</a><span>Pengelola katalog</span></header>
+    <section class="admin-panel" id="auth-panel">
+      <p class="eyebrow">Akses pemilik</p><h1 id="auth-title">Masuk untuk mengelola kue.</h1>
+      <p id="auth-copy">Gunakan email pemilik yang sudah diizinkan di pengaturan deployment.</p>
+      <form id="auth-form">
+        <label for="auth-name" id="name-label" hidden>Nama</label><input id="auth-name" autocomplete="name" maxlength="80" hidden />
+        <label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required maxlength="254" />
+        <label for="auth-password">Kata sandi</label><input id="auth-password" type="password" autocomplete="current-password" required minlength="8" />
+        <button class="button" id="auth-submit" type="submit">Masuk</button>
+      </form>
+      <button class="text-button" id="auth-mode" type="button">Buat akun pemilik</button>
+      <p class="notice" id="auth-notice" role="status"></p>
+    </section>
+    <section id="catalog-panel" hidden>
+      <div class="catalog-heading"><div><p class="eyebrow">Daftar produk</p><h1>Katalog kue</h1></div><button class="text-button" id="sign-out" type="button">Keluar</button></div>
+      <p class="help">Foto saat ini memakai alamat file di folder <code>public/images</code>. Simpan foto baru di folder itu melalui GitHub, lalu masukkan alamatnya di sini.</p>
+      <div id="product-list"></div>
+      <div class="actions"><button class="text-button" id="add-product" type="button">Tambah produk</button><button class="button" id="save-products" type="button">Simpan katalog</button></div>
+      <p class="notice" id="save-notice" role="status"></p>
+    </section>
+  </main>
+  <script src="../scripts/admin.ts"></script>
+</body>
+</html>
