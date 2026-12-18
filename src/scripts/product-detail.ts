@@ -1,7 +1,6 @@
 const productDialog = document.querySelector<HTMLDialogElement>('#product-dialog')!;
 const detailGallery = productDialog.querySelector<HTMLElement>('.detail-gallery')!;
 const detailMain = detailGallery.querySelector<HTMLImageElement>('.gallery-main')!;
-const detailChoices = detailGallery.querySelectorAll<HTMLButtonElement>('.gallery-choice');
 const detailTitle = document.querySelector<HTMLElement>('#product-detail-title')!;
 const detailKind = document.querySelector<HTMLElement>('#product-detail-kind')!;
 const detailFlavor = document.querySelector<HTMLElement>('#product-detail-flavor')!;
@@ -21,9 +20,10 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
 
   const cardChoices = card.querySelectorAll<HTMLButtonElement>('.gallery-choice');
   const selected = Array.from(cardChoices).findIndex(choice => choice.getAttribute('aria-pressed') === 'true');
+  const detailChoices = detailGallery.querySelector<HTMLElement>('.gallery-choices')!;
+  detailChoices.replaceChildren();
   cardChoices.forEach((choice, index) => {
-    const target = detailChoices[index];
-    if (!target) return;
+    const target = choice.cloneNode(true) as HTMLButtonElement;
     const image = choice.dataset.image || '';
     target.dataset.image = image;
     target.dataset.name = name;
@@ -31,10 +31,16 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
     target.setAttribute('aria-label', `Lihat foto ${index + 1} ${name}`);
     target.setAttribute('aria-pressed', String(index === selected));
     target.querySelector('img')!.src = image;
+    detailChoices.append(target);
+    target.addEventListener('click', () => {
+      detailMain.src = image;
+      detailMain.alt = `Foto ${name}, tampilan ${index + 1}`;
+      detailChoices.querySelectorAll<HTMLButtonElement>('.gallery-choice').forEach(item => item.setAttribute('aria-pressed', String(item === target)));
+    });
   });
   detailGallery.querySelector<HTMLElement>('.gallery-choices')!.setAttribute('aria-label', `Pilih foto ${name}`);
   detailMain.src = cardChoices[selected]?.dataset.image || cardChoices[0]?.dataset.image || '';
-  detailMain.alt = `Foto dummy ${name}, tampilan ${selected + 1}`;
+  detailMain.alt = `Foto ${name}, tampilan ${selected + 1}`;
   productDialog.showModal();
   document.querySelector<HTMLButtonElement>('#product-close')!.focus();
 }

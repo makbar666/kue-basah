@@ -1,6 +1,6 @@
 type Cart = Record<string, number>;
 
-const catalog = ['Klepon', 'Dadar gulung', 'Lemper ayam', 'Kue lapis'];
+const catalog = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-add]'), button => button.dataset.add!).filter(Boolean);
 const storageKey = 'om-saf-kue-cart-v1';
 const dialog = document.querySelector<HTMLDialogElement>('#cart-dialog')!;
 const trigger = document.querySelector<HTMLButtonElement>('#cart-trigger')!;

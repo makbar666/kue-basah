@@ -1,10 +1,8 @@
 ---
-const cakes = [
-  { name: 'Klepon', detail: 'Kelapa parut & gula merah', description: 'Bola ketan berlapis kelapa parut dengan isian gula merah yang lumer saat digigit.', kind: 'Manis', images: ['/images/klepon.webp', '/images/klepon-2.webp'] },
-  { name: 'Dadar gulung', detail: 'Pandan & unti kelapa', description: 'Kulit dadar pandan membungkus unti kelapa manis. Lembut di luar, berserat di bagian isi.', kind: 'Manis', images: ['/images/dadar.webp', '/images/dadar-2.webp'] },
-  { name: 'Lemper ayam', detail: 'Ketan gurih & ayam suwir', description: 'Ketan dengan isian ayam suwir, dibungkus daun pisang agar mudah dibawa dan dinikmati.', kind: 'Gurih', images: ['/images/lemper.webp', '/images/lemper-2.webp'] },
-  { name: 'Kue lapis', detail: 'Lapis lembut warna warni', description: 'Potongan kue kukus berlapis dengan tekstur kenyal dan rasa manis ringan di tiap lapisnya.', kind: 'Manis', images: ['/images/lapis.webp', '/images/lapis-2.webp'] },
-];
+import catalog from '../data/catalog.json';
+const cakes = catalog.products.filter(cake => cake.name && cake.images?.length);
+const kinds = [...new Set(cakes.map(cake => cake.kind))];
+const firstCake = cakes[0];
 ---
 <!doctype html>
 <html lang="id">
@@ -27,12 +25,12 @@ const cakes = [
   </div></header>
   <main id="atas">
     <section class="wrap hero" aria-labelledby="hero-title">
-      <div class="hero-content"><p class="eyebrow">Contoh katalog kue basah</p><h1 id="hero-title">Rasa kecil, <em>cerita besar.</em></h1><p class="lead">Jajanan pasar yang akrab di ingatan. Jelajahi pilihan kue basah untuk menemukan rasa yang ingin dibawa ke meja hari ini.</p><a class="button" href="#katalog">Lihat pilihan kue</a></div>
-      <div class="hero-art"><img src="/images/klepon.webp" width="1254" height="1254" fetchpriority="high" alt="Foto dummy klepon hijau bertabur kelapa dalam piring" /><span>dibuat untuk dinikmati bersama</span></div>
+      <div class="hero-content"><p class="eyebrow">Katalog kue basah</p><h1 id="hero-title">Rasa kecil, <em>cerita besar.</em></h1><p class="lead">Jajanan pasar yang akrab di ingatan. Jelajahi pilihan kue basah untuk menemukan rasa yang ingin dibawa ke meja hari ini.</p><a class="button" href="#katalog">Lihat pilihan kue</a></div>
+      <div class="hero-art"><img src={firstCake?.images[0] || '/images/klepon.webp'} width="1254" height="1254" fetchpriority="high" alt={firstCake ? `Foto ${firstCake.name}` : 'Foto kue basah'} /><span>dibuat untuk dinikmati bersama</span></div>
     </section>
-    <aside class="notice" aria-label="Catatan contoh"><div class="wrap notice-inner"><span><strong>Catatan katalog.</strong> Deskripsi dan foto produk masih contoh.</span><span>Harga dan ketersediaan dikonfirmasi lewat WhatsApp.</span></div></aside>
+    <aside class="notice" aria-label="Informasi pemesanan"><div class="wrap notice-inner"><span><strong>Pesan langsung.</strong> Pilih kue, lalu kirim rincian pesanan melalui WhatsApp.</span><span>Harga dan ketersediaan dikonfirmasi lewat WhatsApp.</span></div></aside>
     <section class="wrap catalog" id="katalog" aria-labelledby="catalog-title">
-      <div class="section-top"><div><p class="eyebrow">Pilihan rasa</p><h2 id="catalog-title">Kenalan dengan kuenya.</h2><p class="section-desc">Mulai dari manisnya kelapa sampai gurihnya ketan. Pilih kategori untuk melihat isi katalog contoh.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button><button type="button" data-filter="Manis" aria-pressed="false">Manis</button><button type="button" data-filter="Gurih" aria-pressed="false">Gurih</button></div></div>
+      <div class="section-top"><div><p class="eyebrow">Pilihan rasa</p><h2 id="catalog-title">Kenalan dengan kuenya.</h2><p class="section-desc">Jelajahi pilihan kue basah dan pilih yang ingin Anda pesan.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button>{kinds.map(kind => <button type="button" data-filter={kind} aria-pressed="false">{kind}</button>)}</div></div>
       <div class="products">{cakes.map((cake) => <article class="product" data-kind={cake.kind}>
         <div class="product-gallery">
           <button class="product-image product-open" type="button" data-detail-open aria-label={`Lihat detail ${cake.name}`}><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" alt="" /><span class="photo-detail-label" aria-hidden="true">Lihat detail</span></button>
@@ -44,27 +42,26 @@ const cakes = [
         <p class="product-description">{cake.description}</p>
         <button class="add-button" type="button" data-add={cake.name} aria-label={`Masukkan ${cake.name} ke keranjang`}>Masukkan ke keranjang</button>
       </article>)}</div>
-      <p class="empty" id="empty" hidden>Belum ada contoh kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.</p>
+      <p class="empty" id="empty" hidden={cakes.length > 0}>Belum ada kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.</p>
     </section>
     <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Pilih kue yang diinginkan, atur jumlahnya di keranjang, lalu kirim rincian pesanan ke WhatsApp Om Saf Kue. Harga dan ketersediaan dapat dikonfirmasi langsung di sana.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>
   </main>
-  <footer><div class="wrap footer-inner"><span class="brand"><img src="/om-saf-kue-logo.png" width="507" height="527" loading="lazy" alt="" />Om Saf Kue</span><span>Katalog kue basah · Foto dan deskripsi produk contoh</span></div></footer>
+  <footer><div class="wrap footer-inner"><span class="brand"><img src="/om-saf-kue-logo.png" width="507" height="527" loading="lazy" alt="" />Om Saf Kue</span><span>Katalog kue basah · Pesan lewat WhatsApp</span></div></footer>
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-detail-title">
     <button class="close-button detail-close" type="button" id="product-close">Tutup</button>
     <div class="product-dialog-inner">
       <div class="product-gallery detail-gallery">
-        <div class="detail-image"><img class="gallery-main" src="/images/klepon.webp" width="1254" height="1254" alt="Foto dummy Klepon, tampilan 1" /></div>
+        <div class="detail-image"><img class="gallery-main" src={firstCake?.images[0] || "/images/klepon.webp"} width="1254" height="1254" alt={firstCake ? `Foto ${firstCake.name}, tampilan 1` : "Foto kue basah"} /></div>
         <div class="gallery-choices" role="group" aria-label="Pilih foto produk">
-          <button class="gallery-choice" type="button" data-image="/images/klepon.webp" data-name="Klepon" data-index="1" aria-label="Lihat foto 1 Klepon" aria-pressed="true"><img src="/images/klepon.webp" width="1254" height="1254" alt="" /></button>
-          <button class="gallery-choice" type="button" data-image="/images/klepon-2.webp" data-name="Klepon" data-index="2" aria-label="Lihat foto 2 Klepon" aria-pressed="false"><img src="/images/klepon-2.webp" width="1254" height="1254" alt="" /></button>
+          {(firstCake?.images || ['/images/klepon.webp']).map((image, index) => <button class="gallery-choice" type="button" data-image={image} data-name={firstCake?.name || 'Kue'} data-index={index + 1} aria-label={`Lihat foto ${index + 1} ${firstCake?.name || 'Kue'}`} aria-pressed={index === 0}><img src={image} width="1254" height="1254" alt="" /></button>)}
         </div>
       </div>
       <div class="detail-content">
         <p class="eyebrow">Detail kue</p>
-        <h2 id="product-detail-title">Klepon</h2>
-        <p class="detail-kind" id="product-detail-kind">Manis</p>
-        <p class="detail-flavor" id="product-detail-flavor">Kelapa parut & gula merah</p>
-        <p class="detail-description" id="product-detail-description">Bola ketan berlapis kelapa parut dengan isian gula merah yang lumer saat digigit.</p>
+        <h2 id="product-detail-title">{firstCake?.name || "Kue basah"}</h2>
+        <p class="detail-kind" id="product-detail-kind">{firstCake?.kind || ""}</p>
+        <p class="detail-flavor" id="product-detail-flavor">{firstCake?.detail || ""}</p>
+        <p class="detail-description" id="product-detail-description">{firstCake?.description || ""}</p>
         <p class="detail-price">Harga dan ketersediaan dikonfirmasi lewat WhatsApp.</p>
         <button class="button detail-add" type="button" id="product-detail-add">Masukkan ke keranjang</button>
       </div>
