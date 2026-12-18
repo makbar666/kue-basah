@@ -9,6 +9,7 @@ const saveNotice = document.querySelector<HTMLElement>('#save-notice')!;
 const productsList = document.querySelector<HTMLElement>('#product-list')!;
 const modeButton = document.querySelector<HTMLButtonElement>('#auth-mode')!;
 let signingUp = false;
+let verifyingEmail = false;
 let products: Product[] = [];
 
 function notice(target: HTMLElement, text: string) { target.textContent = text; }
@@ -90,10 +91,32 @@ form.addEventListener('submit', async event => {
   const password = document.querySelector<HTMLInputElement>('#auth-password')!.value;
   try {
     notice(authNotice, 'Memproses login…');
-    const result = signingUp
-      ? await authClient.signUp.email({ name: document.querySelector<HTMLInputElement>('#auth-name')!.value.trim(), email, password })
-      : await authClient.signIn.email({ email, password });
-    if (result.error) throw result.error;
+    if (verifyingEmail) {
+      const otp = document.querySelector<HTMLInputElement>('#auth-otp')!.value.trim();
+      const verified = await authClient.emailOtp.verifyEmail({ email, otp });
+      if (verified.error) throw verified.error;
+      verifyingEmail = false;
+      const signedIn = await authClient.signIn.email({ email, password });
+      if (signedIn.error) throw signedIn.error;
+      document.querySelector<HTMLInputElement>('#auth-otp')!.hidden = true;
+      document.querySelector<HTMLElement>('#otp-label')!.hidden = true;
+      document.querySelector<HTMLInputElement>('#auth-otp')!.required = false;
+    } else if (signingUp) {
+      const result = await authClient.signUp.email({ name: document.querySelector<HTMLInputElement>('#auth-name')!.value.trim(), email, password });
+      if (result.error) throw result.error;
+      verifyingEmail = true;
+      document.querySelector<HTMLInputElement>('#auth-otp')!.hidden = false;
+      document.querySelector<HTMLElement>('#otp-label')!.hidden = false;
+      document.querySelector<HTMLInputElement>('#auth-otp')!.required = true;
+      document.querySelector<HTMLElement>('#auth-title')!.textContent = 'Periksa email Anda.';
+      document.querySelector<HTMLButtonElement>('#auth-submit')!.textContent = 'Verifikasi email';
+      modeButton.hidden = true;
+      notice(authNotice, 'Masukkan kode verifikasi yang dikirim Neon Auth ke email Anda.');
+      return;
+    } else {
+      const result = await authClient.signIn.email({ email, password });
+      if (result.error) throw result.error;
+    }
     await showCatalog();
   } catch (error) { notice(authNotice, error instanceof Error ? error.message : 'Login gagal.'); }
 });

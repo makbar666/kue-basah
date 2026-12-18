@@ -20,6 +20,7 @@ import '../styles/admin.css';
         <label for="auth-name" id="name-label" hidden>Nama</label><input id="auth-name" autocomplete="name" maxlength="80" hidden />
         <label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required maxlength="254" />
         <label for="auth-password">Kata sandi</label><input id="auth-password" type="password" autocomplete="current-password" required minlength="8" />
+        <label for="auth-otp" id="otp-label" hidden>Kode verifikasi email</label><input id="auth-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" hidden />
         <button class="button" id="auth-submit" type="submit">Masuk</button>
       </form>
       <button class="text-button" id="auth-mode" type="button">Buat akun pemilik</button>
