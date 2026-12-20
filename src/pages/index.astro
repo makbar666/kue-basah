@@ -33,7 +33,13 @@ const firstCake = cakes[0];
   <main id="atas">
     <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero-content"><p class="eyebrow">Katalog kue basah</p><h1 id="hero-title">Rasa kecil, <em>cerita besar.</em></h1><p class="lead">Jajanan pasar yang akrab di ingatan. Jelajahi pilihan kue basah untuk menemukan rasa yang ingin dibawa ke meja hari ini.</p><a class="button" href="#katalog">Lihat pilihan kue</a></div>
-      <div class="hero-art"><img src={firstCake?.images[0] || '/images/klepon.webp'} width="1254" height="1254" fetchpriority="high" alt={firstCake ? `Foto ${firstCake.name}` : 'Foto kue basah'} /><span>dibuat untuk dinikmati bersama</span></div>
+      <div class="hero-art hero-catalog" aria-label="Pilihan kue dari katalog">
+        {(cakes.length ? cakes : [{ name: 'Kue basah', kind: 'Katalog', images: ['/images/klepon.webp'] }]).map((cake, index) => <a class="hero-slide" href="#katalog" aria-label={`Lihat ${cake.name} di katalog`} aria-hidden={index !== 0 ? 'true' : undefined} tabindex={index === 0 ? undefined : -1} data-hero-slide data-active={index === 0 ? true : undefined}>
+          <img src={cake.images[0]} width="1254" height="1254" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} alt="" />
+          <span class="hero-slide-info"><small>{cake.kind}</small><strong>{cake.name}</strong><span>Lihat di katalog <span aria-hidden="true">↗</span></span></span>
+        </a>)}
+        {cakes.length > 1 && <div class="hero-slide-controls" role="group" aria-label="Pilih kue unggulan">{cakes.map((cake, index) => <button type="button" data-hero-control={index} aria-label={`Tampilkan ${cake.name}`} aria-current={index === 0 ? 'true' : undefined}></button>)}</div>}
+      </div>
     </section>
     <aside class="notice" aria-label="Informasi pemesanan"><div class="wrap notice-inner"><span><strong>Pesan langsung.</strong> Pilih kue, lalu kirim rincian pesanan melalui WhatsApp.</span><span>Harga tercantum pada produk; ketersediaan dikonfirmasi lewat WhatsApp.</span></div></aside>
     <section class="wrap catalog" id="katalog" aria-labelledby="catalog-title">
@@ -120,5 +126,6 @@ const firstCake = cakes[0];
   <script src="../scripts/gallery.ts"></script>
   <script src="../scripts/product-detail.ts"></script>
   <script src="../scripts/motion.ts"></script>
+  <script src="../scripts/hero-carousel.ts"></script>
 </body>
 </html>
