@@ -1,0 +1,36 @@
+---
+import '../../../styles/admin.css';
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Tambah produk | Om Saf Kue</title>
+  <link rel="icon" type="image/png" href="/om-saf-kue-logo.png" />
+</head>
+<body>
+  <main class="admin-shell new-product-shell">
+    <header><a href="/" class="admin-brand"><img src="/om-saf-kue-logo.png" alt="" width="42" height="42" /> Om Saf Kue</a><span>Pengelola katalog</span></header>
+    <nav class="back-nav" aria-label="Navigasi admin"><a href="/admin/">← Kembali ke katalog</a></nav>
+    <section class="new-product-panel">
+      <p class="eyebrow">Produk baru</p>
+      <h1>Tambah kue ke katalog.</h1>
+      <p class="help">Isi detail produk, lalu simpan agar langsung tampil di katalog.</p>
+      <form id="new-product-form">
+        <div class="editor-grid">
+          <label class="field">Nama kue<input name="name" required maxlength="100" autocomplete="off" /></label>
+          <label class="field">Rasa / bahan singkat<input name="detail" required maxlength="180" autocomplete="off" /></label>
+          <label class="field field-description">Deskripsi<textarea name="description" required maxlength="1000" rows="4"></textarea></label>
+          <label class="field">Kategori<select name="kind"><option value="Manis">Manis</option><option value="Gurih">Gurih</option></select></label>
+        </div>
+        <fieldset class="photo-fieldset"><legend>Foto produk</legend><p class="help">Gunakan alamat foto yang sudah tersimpan di <code>public/images</code>, misalnya <code>/images/klepon.webp</code>.</p><div id="new-image-list" class="images-list"></div><button class="text-button add-image" id="new-add-image" type="button">+ Tambah alamat foto</button></fieldset>
+        <div class="new-form-actions"><a class="text-button cancel-link" href="/admin/">Batal</a><button class="button" id="new-save" type="submit">Simpan produk</button></div>
+        <p class="notice" id="new-notice" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <script src="../../../scripts/admin-new.ts"></script>
+</body>
+</html>

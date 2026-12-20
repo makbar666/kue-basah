@@ -95,7 +95,32 @@ function renderProducts() {
     editButton.setAttribute('aria-expanded', String(openProduct === index));
     editButton.setAttribute('aria-label', `${openProduct === index ? 'Tutup editor' : 'Edit'} ${product.name || 'produk baru'}`);
     editButton.addEventListener('click', () => { openProduct = openProduct === index ? -1 : index; renderProducts(); });
-    actionCell.append(editButton);
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'delete-button';
+    deleteButton.type = 'button';
+    deleteButton.textContent = 'Hapus';
+    deleteButton.setAttribute('aria-label', `Hapus ${product.name || 'produk baru'}`);
+    deleteButton.addEventListener('click', async () => {
+      if (!confirm(`Hapus ${product.name || 'produk baru'} dari katalog?`)) return;
+      deleteButton.disabled = true;
+      notice(saveNotice, 'Menghapus produk…');
+      try {
+        const jwt = await token();
+        if (!jwt) throw new Error('Sesi habis. Masuk kembali.');
+        const next = products.filter((_, itemIndex) => itemIndex !== index);
+        const response = await fetch('/api/catalog', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` }, body: JSON.stringify({ products: next }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Produk gagal dihapus.');
+        products = next;
+        openProduct = -1;
+        renderProducts();
+        notice(saveNotice, `${product.name} berhasil dihapus.`);
+      } catch (error) {
+        notice(saveNotice, error instanceof Error ? error.message : 'Produk gagal dihapus.');
+        deleteButton.disabled = false;
+      }
+    });
+    actionCell.append(editButton, deleteButton);
     row.append(productCell, categoryCell, photosCell, actionCell);
     body.append(row);
     if (openProduct !== index) return;
@@ -165,12 +190,6 @@ function renderProducts() {
     addImage.addEventListener('click', () => { product.images.push(''); renderImages(); imageRows.lastElementChild?.querySelector('input')?.focus(); });
     imageLabel.append(imageRows, addImage);
     editor.append(imageLabel);
-    const removeProduct = document.createElement('button');
-    removeProduct.className = 'remove-product';
-    removeProduct.type = 'button';
-    removeProduct.textContent = 'Hapus produk ini';
-    removeProduct.addEventListener('click', () => { if (!confirm(`Hapus ${product.name || 'produk baru'} dari daftar? Perubahan berlaku setelah disimpan.`)) return; products.splice(index, 1); openProduct = -1; renderProducts(); });
-    editor.append(removeProduct);
     editorCell.append(editor);
     editorRow.append(editorCell);
     body.append(editorRow);
@@ -228,13 +247,6 @@ form.addEventListener('submit', async event => {
 
 document.querySelector<HTMLButtonElement>('#sign-out')!.addEventListener('click', async () => {
   await authClient.signOut(); catalogPanel.hidden = true; authPanel.hidden = false; form.reset();
-});
-document.querySelector<HTMLButtonElement>('#add-product')!.addEventListener('click', () => {
-  products.push({ name: '', detail: '', description: '', kind: 'Manis', images: ['/images/'] });
-  openProduct = products.length - 1;
-  renderProducts();
-  productsList.querySelector<HTMLInputElement>('.editor-row input')?.focus();
-  notice(saveNotice, 'Produk baru ditambahkan. Isi datanya lalu simpan perubahan.');
 });
 document.querySelector<HTMLButtonElement>('#save-products')!.addEventListener('click', async event => {
   const button = event.currentTarget as HTMLButtonElement;
