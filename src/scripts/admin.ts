@@ -41,47 +41,142 @@ async function showCatalog() {
   }
 }
 
+let openProduct = -1;
 function renderProducts() {
   productsList.replaceChildren();
+  if (!products.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = 'Belum ada produk. Tambahkan kue pertama untuk mulai mengisi katalog.';
+    productsList.append(empty);
+    return;
+  }
+  const table = document.createElement('table');
+  table.className = 'product-table';
+  table.innerHTML = '<thead><tr><th scope="col">Produk</th><th scope="col">Kategori</th><th scope="col">Foto</th><th scope="col"><span class="sr-only">Tindakan</span></th></tr></thead>';
+  const body = document.createElement('tbody');
   products.forEach((product, index) => {
-    const section = document.createElement('section');
-    section.className = 'product-editor';
+    const row = document.createElement('tr');
+    row.className = 'product-row';
+    const productCell = document.createElement('td');
+    productCell.dataset.label = 'Produk';
+    const identity = document.createElement('div');
+    identity.className = 'product-identity';
+    const image = document.createElement('img');
+    image.className = 'product-thumb';
+    image.src = product.images[0] || '/om-saf-kue-logo.png';
+    image.alt = '';
+    image.width = 56;
+    image.height = 56;
+    const info = document.createElement('span');
+    info.className = 'product-info';
+    const name = document.createElement('strong');
+    name.textContent = product.name || 'Produk baru';
+    const detail = document.createElement('small');
+    detail.textContent = product.detail || 'Tambahkan rasa atau bahan singkat';
+    info.append(name, detail);
+    identity.append(image, info);
+    productCell.append(identity);
+    const categoryCell = document.createElement('td');
+    categoryCell.dataset.label = 'Kategori';
+    const category = document.createElement('span');
+    category.className = 'category-tag';
+    category.textContent = product.kind;
+    categoryCell.append(category);
+    const photosCell = document.createElement('td');
+    photosCell.dataset.label = 'Foto';
+    photosCell.textContent = String(product.images.filter(Boolean).length);
+    const actionCell = document.createElement('td');
+    actionCell.className = 'row-action';
+    const editButton = document.createElement('button');
+    editButton.className = 'edit-button';
+    editButton.type = 'button';
+    editButton.textContent = openProduct === index ? 'Tutup' : 'Edit';
+    editButton.setAttribute('aria-expanded', String(openProduct === index));
+    editButton.setAttribute('aria-label', `${openProduct === index ? 'Tutup editor' : 'Edit'} ${product.name || 'produk baru'}`);
+    editButton.addEventListener('click', () => { openProduct = openProduct === index ? -1 : index; renderProducts(); });
+    actionCell.append(editButton);
+    row.append(productCell, categoryCell, photosCell, actionCell);
+    body.append(row);
+    if (openProduct !== index) return;
+
+    const editorRow = document.createElement('tr');
+    editorRow.className = 'editor-row';
+    const editorCell = document.createElement('td');
+    editorCell.colSpan = 4;
+    const editor = document.createElement('div');
+    editor.className = 'product-editor';
     const heading = document.createElement('h2');
-    heading.textContent = product.name || `Produk ${index + 1}`;
-    section.append(heading);
+    heading.textContent = `Edit ${product.name || 'produk baru'}`;
+    editor.append(heading);
     const fields: Array<[keyof Product, string, 'text' | 'textarea' | 'select']> = [
       ['name', 'Nama kue', 'text'], ['detail', 'Rasa / bahan singkat', 'text'], ['description', 'Deskripsi', 'textarea'], ['kind', 'Kategori', 'select'],
     ];
+    const grid = document.createElement('div');
+    grid.className = 'editor-grid';
     for (const [key, label, type] of fields) {
-      const wrap = document.createElement('label'); wrap.className = 'field'; wrap.append(document.createTextNode(label));
+      const wrap = document.createElement('label');
+      wrap.className = `field field-${key}`;
+      wrap.append(document.createTextNode(label));
       const input = type === 'textarea' ? document.createElement('textarea') : type === 'select' ? document.createElement('select') : document.createElement('input');
       if (type === 'select') for (const value of ['Manis', 'Gurih']) { const option = document.createElement('option'); option.value = value; option.textContent = value; input.append(option); }
       input.value = product[key] as string;
-      input.addEventListener('input', () => { product[key] = input.value; heading.textContent = product.name || `Produk ${index + 1}`; });
-      wrap.append(input); section.append(wrap);
+      input.addEventListener('input', () => {
+        product[key] = input.value;
+        name.textContent = product.name || 'Produk baru';
+        detail.textContent = product.detail || 'Tambahkan rasa atau bahan singkat';
+        category.textContent = product.kind;
+        heading.textContent = `Edit ${product.name || 'produk baru'}`;
+      });
+      wrap.append(input);
+      grid.append(wrap);
     }
-    const imageLabel = document.createElement('div'); imageLabel.className = 'field';
-    const label = document.createElement('strong'); label.textContent = 'Foto produk (alamat di /images/)'; imageLabel.append(label);
-    const imageRows = document.createElement('div'); imageRows.className = 'images-list';
+    editor.append(grid);
+    const imageLabel = document.createElement('div');
+    imageLabel.className = 'field';
+    const label = document.createElement('strong');
+    label.textContent = 'Foto produk (alamat di /images/)';
+    imageLabel.append(label);
+    const imageRows = document.createElement('div');
+    imageRows.className = 'images-list';
     const renderImages = () => {
       imageRows.replaceChildren();
-      product.images.forEach((image, imageIndex) => {
-        const row = document.createElement('div'); row.className = 'image-row';
-        const input = document.createElement('input'); input.value = image; input.setAttribute('aria-label', `Alamat foto ${imageIndex + 1}`);
-        input.addEventListener('input', () => { product.images[imageIndex] = input.value; });
-        const remove = document.createElement('button'); remove.className = 'remove-image'; remove.type = 'button'; remove.textContent = 'Hapus foto';
-        remove.addEventListener('click', () => { product.images.splice(imageIndex, 1); renderImages(); });
-        row.append(input, remove); imageRows.append(row);
+      product.images.forEach((photo, imageIndex) => {
+        const imageRow = document.createElement('div');
+        imageRow.className = 'image-row';
+        const input = document.createElement('input');
+        input.value = photo;
+        input.setAttribute('aria-label', `Alamat foto ${imageIndex + 1}`);
+        input.addEventListener('input', () => { product.images[imageIndex] = input.value; if (imageIndex === 0) image.src = input.value || '/om-saf-kue-logo.png'; });
+        const remove = document.createElement('button');
+        remove.className = 'remove-image';
+        remove.type = 'button';
+        remove.textContent = 'Hapus foto';
+        remove.addEventListener('click', () => { product.images.splice(imageIndex, 1); photosCell.textContent = String(product.images.filter(Boolean).length); image.src = product.images[0] || '/om-saf-kue-logo.png'; renderImages(); });
+        imageRow.append(input, remove);
+        imageRows.append(imageRow);
       });
     };
     renderImages();
-    const addImage = document.createElement('button'); addImage.className = 'text-button add-image'; addImage.type = 'button'; addImage.textContent = 'Tambah alamat foto';
-    addImage.addEventListener('click', () => { product.images.push(''); renderImages(); });
-    imageLabel.append(imageRows, addImage); section.append(imageLabel);
-    const removeProduct = document.createElement('button'); removeProduct.className = 'remove-product'; removeProduct.type = 'button'; removeProduct.textContent = 'Hapus produk';
-    removeProduct.addEventListener('click', () => { products.splice(index, 1); renderProducts(); });
-    section.append(removeProduct); productsList.append(section);
+    const addImage = document.createElement('button');
+    addImage.className = 'text-button add-image';
+    addImage.type = 'button';
+    addImage.textContent = '+ Tambah alamat foto';
+    addImage.addEventListener('click', () => { product.images.push(''); renderImages(); imageRows.lastElementChild?.querySelector('input')?.focus(); });
+    imageLabel.append(imageRows, addImage);
+    editor.append(imageLabel);
+    const removeProduct = document.createElement('button');
+    removeProduct.className = 'remove-product';
+    removeProduct.type = 'button';
+    removeProduct.textContent = 'Hapus produk ini';
+    removeProduct.addEventListener('click', () => { if (!confirm(`Hapus ${product.name || 'produk baru'} dari daftar? Perubahan berlaku setelah disimpan.`)) return; products.splice(index, 1); openProduct = -1; renderProducts(); });
+    editor.append(removeProduct);
+    editorCell.append(editor);
+    editorRow.append(editorCell);
+    body.append(editorRow);
   });
+  table.append(body);
+  productsList.append(table);
 }
 
 modeButton.addEventListener('click', () => {
@@ -135,8 +230,11 @@ document.querySelector<HTMLButtonElement>('#sign-out')!.addEventListener('click'
   await authClient.signOut(); catalogPanel.hidden = true; authPanel.hidden = false; form.reset();
 });
 document.querySelector<HTMLButtonElement>('#add-product')!.addEventListener('click', () => {
-  products.push({ name: '', detail: '', description: '', kind: 'Manis', images: ['/images/'] }); renderProducts();
-  productsList.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  products.push({ name: '', detail: '', description: '', kind: 'Manis', images: ['/images/'] });
+  openProduct = products.length - 1;
+  renderProducts();
+  productsList.querySelector<HTMLInputElement>('.editor-row input')?.focus();
+  notice(saveNotice, 'Produk baru ditambahkan. Isi datanya lalu simpan perubahan.');
 });
 document.querySelector<HTMLButtonElement>('#save-products')!.addEventListener('click', async event => {
   const button = event.currentTarget as HTMLButtonElement;
