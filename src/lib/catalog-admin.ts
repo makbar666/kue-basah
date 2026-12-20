@@ -1,4 +1,5 @@
 import { verifyJwtToken } from './auth';
+import { MAX_PRODUCT_IMAGES } from './catalog-limits';
 
 export type Variant = { name: string; price: number; discountPrice?: number | null };
 export type ProductInput = {
@@ -30,11 +31,12 @@ export async function authorize(request: Request): Promise<Response | null> {
 export function validateProduct(value: unknown): string | null {
   if (!value || typeof value !== 'object') return 'Data produk tidak valid.';
   const product = value as Partial<ProductInput>;
+  if (Array.isArray(product.images) && product.images.length > MAX_PRODUCT_IMAGES) return `Maksimal ${MAX_PRODUCT_IMAGES} foto produk.`;
   if (typeof product.name !== 'string' || !product.name.trim() || product.name.length > 100 ||
       typeof product.detail !== 'string' || !product.detail.trim() || product.detail.length > 180 ||
       typeof product.description !== 'string' || !product.description.trim() || product.description.length > 1000 ||
       typeof product.kind !== 'string' || !product.kind.trim() || product.kind.length > 60 ||
-      !Array.isArray(product.images) || !product.images.length || product.images.length > 12 ||
+      !Array.isArray(product.images) || !product.images.length ||
       product.images.some(image => typeof image !== 'string' || !image.trim()) ||
       !Array.isArray(product.variants)) return 'Lengkapi data dan foto produk.';
   if (product.variants.length) {

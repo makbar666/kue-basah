@@ -28,7 +28,7 @@ import '../../../styles/admin.css';
         <label class="field" id="new-base-price-field">Harga produk (Rp)<input id="new-base-price" type="number" min="1" step="1" placeholder="Contoh: 10000" required /></label>
         <label class="field" id="new-discount-field">Harga diskon (Rp, opsional)<input id="new-discount-price" type="number" min="1" step="1" placeholder="Kosongkan jika tidak diskon" /></label>
         <fieldset class="variants-fieldset"><legend>Varian (opsional)</legend><p class="help">Tambahkan varian jika harga berbeda menurut ukuran atau pilihan.</p><div id="new-variants"></div><button class="edit-button" id="add-new-variant" type="button">+ Tambah varian</button></fieldset>
-        <fieldset class="photo-fieldset"><legend>Foto produk</legend><p class="help">Pilih foto JPG, PNG, atau WebP. Maksimal 2 MB per foto; foto pertama menjadi gambar utama.</p><input id="new-image-files" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto produk" multiple required /><div id="new-image-list" class="upload-preview" aria-live="polite"></div></fieldset>
+        <fieldset class="photo-fieldset"><legend>Foto produk</legend><p class="help">Pilih maksimal 10 foto JPG, PNG, atau WebP. Maksimal 2 MB per foto; foto pertama menjadi gambar utama.</p><input id="new-image-files" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto produk" multiple required /><div id="new-image-list" class="upload-preview" aria-live="polite"></div></fieldset>
         <div class="new-form-actions"><a class="text-button cancel-link" href="/admin/">Batal</a><button class="button" id="new-save" type="submit">Simpan produk</button></div>
         <p class="notice" id="new-notice" role="status"></p>
       </form>
