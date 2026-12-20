@@ -3,11 +3,28 @@ type Cart = Record<string, number>;
 const cards = [...document.querySelectorAll<HTMLElement>('.product')];
 const catalog = cards.flatMap(card => {
   const name = card.querySelector<HTMLButtonElement>('[data-add]')?.dataset.add || '';
-  let variants: { name: string; price: number }[] = [];
+  let variants: { name: string; price: number; discountPrice?: number | null }[] = [];
   try { variants = JSON.parse(card.dataset.variants || '[]'); } catch {}
-  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.price })) : [{ key: name, name, variant: '', price: Number(card.dataset.price) || 0 }];
+  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.discountPrice || variant.price, regularPrice: variant.price })) : [{ key: name, name, variant: '', price: Number(card.dataset.discountPrice) || Number(card.dataset.price) || 0, regularPrice: Number(card.dataset.price) || 0 }];
 });
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
+
+cards.forEach(card => {
+  const select = card.querySelector<HTMLSelectElement>('.product-variant');
+  const summary = card.querySelector<HTMLElement>('.product-variant-summary');
+  if (!select || !summary) return;
+  select.addEventListener('change', () => {
+    const option = select.selectedOptions[0];
+    if (!option) return;
+    const regular = Number(option.dataset.price);
+    const discount = Number(option.dataset.discountPrice);
+    summary.replaceChildren();
+    if (discount) { const old = document.createElement('del'); old.textContent = money(regular); summary.append(old); }
+    const current = document.createElement('strong');
+    current.textContent = money(discount || regular);
+    summary.append(current);
+  });
+});
 const storageKey = 'om-saf-kue-cart-v1';
 const dialog = document.querySelector<HTMLDialogElement>('#cart-dialog')!;
 const trigger = document.querySelector<HTMLButtonElement>('#cart-trigger')!;
@@ -66,7 +83,17 @@ function render() {
     const row = document.createElement('div');
     row.className = 'cart-item';
     const heading = document.createElement('strong');
-    heading.textContent = `${item.name}${item.variant ? ` · ${item.variant}` : ''}${item.price ? ` · ${money(item.price)} / pcs` : ''}`;
+    heading.textContent = `${item.name}${item.variant ? ` · ${item.variant}` : ''}`;
+    const price = document.createElement('span');
+    price.className = 'cart-item-price';
+    if (item.regularPrice > item.price) {
+      const old = document.createElement('del');
+      old.textContent = money(item.regularPrice);
+      price.append(old);
+    }
+    const current = document.createElement('strong');
+    current.textContent = `${money(item.price)} / pcs`;
+    price.append(current);
     const controls = document.createElement('div');
     controls.className = 'quantity';
     const minus = document.createElement('button');
@@ -92,7 +119,9 @@ function render() {
     remove.setAttribute('aria-label', `Hapus ${name} dari keranjang`);
     remove.dataset.remove = name;
     controls.append(minus, amount, plus, remove);
-    row.append(heading, controls);
+    const title = document.createElement('div');
+    title.append(heading, price);
+    row.append(title, controls);
     cartItems.append(row);
   }
   const number = total();

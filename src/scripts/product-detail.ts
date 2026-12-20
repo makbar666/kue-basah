@@ -19,7 +19,8 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
   detailFlavor.textContent = card.querySelector<HTMLElement>('.product-meta p')?.textContent || '';
   detailDescription.textContent = card.querySelector<HTMLElement>('.product-description')?.textContent || '';
   const variant = card.querySelector<HTMLSelectElement>('.product-variant');
-  detailPrice.textContent = variant?.selectedOptions[0]?.textContent || card.querySelector<HTMLElement>('.product-variant-summary')?.textContent || 'Harga belum diatur';
+  detailPrice.replaceChildren(...Array.from(card.querySelector<HTMLElement>('.product-variant-summary')?.childNodes || [], node => node.cloneNode(true)));
+  if (!detailPrice.textContent) detailPrice.textContent = 'Harga belum diatur';
   document.querySelector<HTMLButtonElement>('#product-detail-add')!.disabled = !!card.querySelector<HTMLButtonElement>('[data-add]')?.disabled;
 
   const cardChoices = card.querySelectorAll<HTMLButtonElement>('.gallery-choice');

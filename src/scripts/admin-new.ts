@@ -1,10 +1,10 @@
-import { addVariantRow, readVariants, readPrice, updatePriceField, type Variant } from './variants';
+import { addVariantRow, readVariants, readPrice, readDiscount, updatePriceField, type Variant } from './variants';
 import { installFetchLoading } from './fetch-loading';
 import { authClient } from '../lib/auth';
 import { uploadImage } from '../lib/upload-image';
 installFetchLoading();
 
-type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null };
+type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; discountPrice: number | null };
 const form = document.querySelector<HTMLFormElement>('#new-product-form')!;
 const list = document.querySelector<HTMLElement>('#new-image-list')!;
 const notice = document.querySelector<HTMLElement>('#new-notice')!;
@@ -12,9 +12,10 @@ const saveButton = document.querySelector<HTMLButtonElement>('#new-save')!;
 const imageInput = document.querySelector<HTMLInputElement>('#new-image-files')!;
 const variantsList = document.querySelector<HTMLElement>('#new-variants')!;
 const basePrice = document.querySelector<HTMLInputElement>('#new-base-price')!;
-document.querySelector<HTMLButtonElement>('#add-new-variant')!.addEventListener('click', () => { addVariantRow(variantsList); updatePriceField(basePrice, variantsList); });
-variantsList.addEventListener('click', () => queueMicrotask(() => updatePriceField(basePrice, variantsList)));
-updatePriceField(basePrice, variantsList);
+const discountPrice = document.querySelector<HTMLInputElement>('#new-discount-price')!;
+document.querySelector<HTMLButtonElement>('#add-new-variant')!.addEventListener('click', () => { addVariantRow(variantsList); updatePriceField(basePrice, variantsList, discountPrice); });
+variantsList.addEventListener('click', () => queueMicrotask(() => updatePriceField(basePrice, variantsList, discountPrice)));
+updatePriceField(basePrice, variantsList, discountPrice);
 
 imageInput.addEventListener('change', () => {
   list.replaceChildren();
@@ -45,12 +46,14 @@ form.addEventListener('submit', async event => {
     const values = new FormData(form);
     const files = [...(imageInput.files || [])];
     if (!files.length || files.length > 12) throw new Error('Pilih 1 sampai 12 foto produk.');
+    const variants = readVariants(variantsList);
+    const price = readPrice(basePrice, variants);
+    const discount = variants.length ? null : readDiscount(discountPrice, price!);
     const images: string[] = [];
     for (const file of files) {
       notice.textContent = `Mengunggah foto ${images.length + 1} dari ${files.length}…`;
       images.push(await uploadImage(file, jwt));
     }
-    const variants = readVariants(variantsList);
     const product: Product = {
       name: String(values.get('name') || '').trim(),
       detail: String(values.get('detail') || '').trim(),
@@ -58,7 +61,8 @@ form.addEventListener('submit', async event => {
       kind: String(values.get('kind') || 'Manis'),
       images,
       variants,
-      price: readPrice(basePrice, variants),
+      price,
+      discountPrice: discount,
     };
     const headers = { Authorization: `Bearer ${jwt}` };
     notice.textContent = 'Memuat katalog…';

@@ -1,10 +1,10 @@
-import { addVariantRow, readVariants, readPrice, updatePriceField, type Variant } from './variants';
+import { addVariantRow, readVariants, readPrice, readDiscount, updatePriceField, type Variant } from './variants';
 import { installFetchLoading } from './fetch-loading';
 import { authClient } from "../lib/auth";
 import { uploadImage } from '../lib/upload-image';
 installFetchLoading();
 
-type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; id?: number };
+type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; discountPrice?: number | null; id?: number };
 const authPanel = document.querySelector<HTMLElement>("#auth-panel")!;
 const catalogPanel = document.querySelector<HTMLElement>("#catalog-panel")!;
 const form = document.querySelector<HTMLFormElement>("#auth-form")!;
@@ -185,6 +185,18 @@ function renderProducts() {
     basePrice.addEventListener('input', () => { product.price = Number(basePrice.value) || null; priceInfo.textContent = product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur'; });
     basePriceField.append(basePrice);
     editor.append(basePriceField);
+    const discountField = document.createElement('label');
+    discountField.className = 'field';
+    discountField.textContent = 'Harga diskon (Rp, opsional)';
+    const discountInput = document.createElement('input');
+    discountInput.type = 'number';
+    discountInput.min = '1';
+    discountInput.step = '1';
+    discountInput.placeholder = 'Kosongkan jika tidak diskon';
+    discountInput.value = product.discountPrice ? String(product.discountPrice) : '';
+    discountInput.addEventListener('input', () => { product.discountPrice = discountInput.value ? Number(discountInput.value) : null; });
+    discountField.append(discountInput);
+    editor.append(discountField);
     const variantSection = document.createElement('div');
     variantSection.className = 'variants-fieldset';
     const variantHeading = document.createElement('strong');
@@ -195,15 +207,15 @@ function renderProducts() {
     addVariant.type = 'button';
     addVariant.className = 'edit-button';
     addVariant.textContent = '+ Tambah varian';
-    addVariant.addEventListener('click', () => { addVariantRow(variantRows); updatePriceField(basePrice, variantRows); product.price = null; });
+    addVariant.addEventListener('click', () => { addVariantRow(variantRows); updatePriceField(basePrice, variantRows, discountInput); product.price = null; product.discountPrice = null; });
     variantSection.append(variantHeading, variantRows, addVariant);
     editor.append(variantSection);
     product.variants = product.variants || [];
-    updatePriceField(basePrice, variantRows);
+    updatePriceField(basePrice, variantRows, discountInput);
     variantRows.addEventListener('input', () => { try { product.variants = readVariants(variantRows); priceInfo.textContent = product.variants.length ? `${product.variants.length} varian · mulai Rp${Math.min(...product.variants.map(variant => variant.price)).toLocaleString('id-ID')}` : product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur'; } catch { priceInfo.textContent = 'Harga belum lengkap'; } });
     variantRows.addEventListener('click', () => queueMicrotask(() => {
-      updatePriceField(basePrice, variantRows);
-      try { product.variants = readVariants(variantRows); product.price = readPrice(basePrice, product.variants); priceInfo.textContent = product.variants.length ? `${product.variants.length} varian · mulai Rp${Math.min(...product.variants.map(variant => variant.price)).toLocaleString('id-ID')}` : `Rp${product.price?.toLocaleString('id-ID')}`; } catch { product.variants = []; product.price = Number(basePrice.value) || null; priceInfo.textContent = product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur'; }
+      updatePriceField(basePrice, variantRows, discountInput);
+      try { product.variants = readVariants(variantRows); product.price = readPrice(basePrice, product.variants); product.discountPrice = product.variants.length ? null : readDiscount(discountInput, product.price!); priceInfo.textContent = product.variants.length ? `${product.variants.length} varian · mulai Rp${Math.min(...product.variants.map(variant => variant.price)).toLocaleString('id-ID')}` : `Rp${product.price?.toLocaleString('id-ID')}`; } catch { product.variants = []; product.price = Number(basePrice.value) || null; priceInfo.textContent = product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur'; }
     }));
     const imageLabel = document.createElement('div');
     imageLabel.className = 'field';
@@ -359,6 +371,17 @@ document.querySelector<HTMLButtonElement>('#save-products')!.addEventListener('c
   try {
     const jwt = await token();
     if (!jwt) throw new Error('Sesi habis. Masuk kembali.');
+    const openEditor = document.querySelector<HTMLElement>('.editor-row .variants-fieldset > div');
+    if (openEditor && openProduct >= 0) {
+      const product = products[openProduct];
+      product.variants = readVariants(openEditor);
+      product.price = readPrice(document.querySelector<HTMLInputElement>('.editor-row .field input[type=number]')!, product.variants);
+      product.discountPrice = product.variants.length ? null : readDiscount(document.querySelectorAll<HTMLInputElement>('.editor-row .field input[type=number]')[1], product.price!);
+    }
+    for (const product of products) {
+      if (!product.variants?.length && (!Number.isSafeInteger(product.price) || !product.price || product.price <= 0)) throw new Error(`${product.name}: isi harga produk sebelum menyimpan.`);
+      if (product.discountPrice != null && (!Number.isSafeInteger(product.discountPrice) || product.discountPrice <= 0 || product.discountPrice >= product.price!)) throw new Error(`${product.name}: harga diskon harus lebih kecil dari harga normal.`);
+    }
     for (const product of products) {
       const files = pendingUploads.get(product) || [];
       if (product.images.length + files.length > 12) throw new Error(`${product.name}: maksimal 12 foto.`);
@@ -370,13 +393,6 @@ document.querySelector<HTMLButtonElement>('#save-products')!.addEventListener('c
       product.images.push(...uploaded);
       pendingUploads.delete(product);
     }
-    const openEditor = document.querySelector<HTMLElement>('.editor-row .variants-fieldset > div');
-    if (openEditor && openProduct >= 0) {
-      const product = products[openProduct];
-      product.variants = readVariants(openEditor);
-      product.price = readPrice(document.querySelector<HTMLInputElement>('.editor-row .field input[type=number]')!, product.variants);
-    }
-    for (const product of products) if (!product.variants?.length && (!Number.isSafeInteger(product.price) || !product.price || product.price <= 0)) throw new Error(`${product.name}: isi harga produk sebelum menyimpan.`);
     notice(saveNotice, 'Menyimpan perubahan…');
     const response = await fetch('/api/catalog', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` }, body: JSON.stringify({ products }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Katalog gagal disimpan.');
