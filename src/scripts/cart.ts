@@ -31,6 +31,9 @@ const storageKey = 'om-saf-kue-cart-v1';
 const dialog = document.querySelector<HTMLDialogElement>('#cart-dialog')!;
 const trigger = document.querySelector<HTMLButtonElement>('#cart-trigger')!;
 const count = document.querySelector<HTMLElement>('#cart-count')!;
+const floatingTrigger = document.querySelector<HTMLButtonElement>('#floating-cart')!;
+const floatingCount = document.querySelector<HTMLElement>('#floating-cart-count')!;
+let cartOpener: HTMLButtonElement = trigger;
 const cartView = document.querySelector<HTMLElement>('#cart-view')!;
 const cartItems = document.querySelector<HTMLElement>('#cart-items')!;
 const cartEmpty = document.querySelector<HTMLElement>('#cart-empty')!;
@@ -159,6 +162,8 @@ function render() {
   const number = total();
   const previousCount = count.textContent;
   count.textContent = String(number);
+  floatingCount.textContent = String(number);
+  floatingTrigger.setAttribute('aria-label', `Buka keranjang, ${number} kue`);
   if (previousCount !== String(number) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     count.animate(
       [{ transform: 'scale(.65)' }, { transform: 'scale(1.3)', offset: .55 }, { transform: 'scale(1)' }],
@@ -181,9 +186,16 @@ document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach(button => but
   dialog.showModal();
 }));
 
-trigger.addEventListener('click', () => { showCart(); dialog.showModal(); });
+function openCart(opener: HTMLButtonElement) {
+  cartOpener = opener;
+  showCart();
+  dialog.showModal();
+}
+
+trigger.addEventListener('click', () => openCart(trigger));
+floatingTrigger.addEventListener('click', () => openCart(floatingTrigger));
 document.querySelector<HTMLButtonElement>('#cart-close')!.addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => trigger.focus());
+dialog.addEventListener('close', () => cartOpener.focus());
 
 cartItems.addEventListener('click', event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');

@@ -57,6 +57,10 @@ const firstCake = cakes[0];
     </section>
     <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Pilih kue yang diinginkan, atur jumlahnya di keranjang, lalu kirim rincian pesanan ke WhatsApp Om Saf Kue. Harga dan ketersediaan dapat dikonfirmasi langsung di sana.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>
   </main>
+  <button class="floating-cart" id="floating-cart" type="button" aria-label="Buka keranjang, 0 kue" aria-haspopup="dialog" aria-controls="cart-dialog">
+    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+    <span id="floating-cart-count" aria-hidden="true">0</span>
+  </button>
   <footer><div class="wrap footer-inner"><span class="brand"><img src="/om-saf-kue-logo.png" width="507" height="527" loading="lazy" alt="" />Om Saf Kue</span><span>Katalog kue basah · Pesan lewat WhatsApp</span></div></footer>
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-detail-title">
     <button class="close-button detail-close" type="button" id="product-close">Tutup</button>
@@ -81,7 +85,7 @@ const firstCake = cakes[0];
   </dialog>
   <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp="6281375259962">
     <div class="cart-shell">
-      <div class="cart-header"><div><p class="eyebrow">Pesanan Anda</p><h2 id="cart-title">Keranjang</h2></div><button class="close-button" id="cart-close" type="button" aria-label="Tutup keranjang">Tutup</button></div>
+      <div class="cart-header"><div><p class="eyebrow">Pesanan Anda</p><h2 id="cart-title">Keranjang</h2></div><button class="close-button" id="cart-close" type="button" aria-label="Tutup keranjang">×</button></div>
       <div id="cart-view">
         <p class="cart-intro">Atur jumlah kue sebelum melanjutkan. Harga mengikuti varian yang dipilih.</p>
         <div id="cart-items" aria-live="polite"></div>

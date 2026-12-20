@@ -27,6 +27,7 @@
 .cart-header{display:flex;align-items:start;justify-content:space-between;gap:15px;border-bottom:1px solid #e8dca8;padding-bottom:18px}
 .cart-header h2{font-size:2.7rem}
 .cart-header .eyebrow{margin-bottom:8px}
+#cart-close{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;font-size:1.7rem;font-weight:400;line-height:1}
 .close-button,.back-button{min-height:44px;padding:8px 12px;border:1px solid #8c7d51;border-radius:3px;background:transparent;color:#191919;font-weight:700}
 .close-button:hover,.back-button:hover{background:#fff0b8;border-color:#191919}
 .close-button:active,.back-button:active{transform:translateY(1px)}
@@ -201,4 +202,9 @@ nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-h
 .cart-variant-label{display:grid;gap:5px;width:min(230px,100%);margin-top:9px;color:#574c3e;font-size:.78rem;font-weight:700}
 .cart-variant-label select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #8c7d51;border-radius:3px;background:#fffdf7;color:#191919;font:inherit;font-size:.9rem}
 .cart-variant-label select:focus-visible{outline:3px solid #9b302b;outline-offset:3px}
+.floating-cart{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:20;display:grid;place-items:center;width:60px;height:60px;padding:0;border:1px solid #191919;border-radius:50%;background:#191919;color:#f7d638;box-shadow:0 6px 18px rgba(0,0,0,.23)}
+.floating-cart:hover{background:#333;color:#fff0b8;transform:translateY(-2px)}
+.floating-cart:active{transform:translateY(1px)}
+.floating-cart span{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;min-width:25px;height:25px;padding:0 5px;border:2px solid #fffaf0;border-radius:50%;background:#9b302b;color:#fff;font-size:.76rem;font-weight:700}
+@media(max-width:640px){.floating-cart{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:56px;height:56px}}
 @media(max-width:560px){.product .product-description{margin:12px 0 18px}.product .product-variant-summary{margin:16px 0 0}}
