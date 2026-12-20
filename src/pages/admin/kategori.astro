@@ -1,0 +1,31 @@
+---
+import '../../styles/admin.css';
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Kelola kategori | Om Saf Kue</title>
+  <link rel="icon" type="image/png" href="/om-saf-kue-logo.png" />
+</head>
+<body>
+  <main class="admin-shell new-product-shell">
+    <header><a href="/" class="admin-brand"><img src="/om-saf-kue-logo.png" alt="" width="42" height="42" /> Om Saf Kue</a><span>Pengelola katalog</span></header>
+    <nav class="back-nav" aria-label="Navigasi admin"><a href="/admin/">← Kembali ke katalog</a></nav>
+    <section class="new-product-panel">
+      <p class="eyebrow">Master kategori</p>
+      <h1>Kelola kategori.</h1>
+      <p class="help">Kategori yang digunakan produk bisa diubah namanya. Pindahkan produk sebelum menghapus kategorinya.</p>
+      <form id="category-form" class="category-form">
+        <label for="category-name">Nama kategori baru</label>
+        <div class="category-form-row"><input id="category-name" name="name" maxlength="60" required autocomplete="off" /><button class="button" type="submit">Tambah kategori</button></div>
+      </form>
+      <div id="category-list" class="category-list" aria-live="polite"></div>
+      <p class="notice" id="category-notice" role="status"></p>
+    </section>
+  </main>
+  <script src="../../scripts/admin-categories.ts"></script>
+</body>
+</html>

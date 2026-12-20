@@ -22,6 +22,8 @@ export async function POST({ request }: APIContext) {
   const error = validateProduct(product);
   if (error) return json({ error }, 400);
   try {
+    const category = await sql`SELECT id FROM categories WHERE name = ${product.kind}`;
+    if (!category.length) return json({ error: 'Pilih kategori yang tersedia.' }, 400);
     const positionRows = await sql`SELECT COALESCE(MAX(position), -1) + 1 AS position FROM products`;
     const position = Number(positionRows[0].position);
     const rows = await sql`INSERT INTO products (name, detail, description, kind, images, variants, price, discount_price, position)

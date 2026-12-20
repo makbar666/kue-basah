@@ -32,6 +32,8 @@ export async function PATCH({ request, params }: APIContext) {
   const error = validateProduct(product);
   if (error) return json({ error }, 400);
   try {
+    const category = await sql`SELECT id FROM categories WHERE name = ${product.kind}`;
+    if (!category.length) return json({ error: 'Pilih kategori yang tersedia.' }, 400);
     const rows = await sql`UPDATE products SET name = ${product.name.trim()}, detail = ${product.detail.trim()},
       description = ${product.description.trim()}, kind = ${product.kind}, images = ${JSON.stringify(product.images)},
       variants = ${JSON.stringify(product.variants)}, price = ${product.price}, discount_price = ${product.discountPrice ?? null},

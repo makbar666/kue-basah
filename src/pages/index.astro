@@ -2,13 +2,15 @@
 import catalog from '../data/catalog.json';
 import { sql } from '../lib/database';
 let cakes: Array<{ name: string; detail: string; description: string; kind: string; images: string[]; variants?: { name: string; price: number; discountPrice?: number | null }[]; price?: number | null; discount_price?: number | null }> = catalog.products.filter(cake => cake.name && cake.images?.length);
+let kinds = [...new Set(cakes.map(cake => cake.kind))];
 try {
   const rows = await sql`SELECT name, detail, description, kind, images, variants, price, discount_price FROM products ORDER BY position, name`;
   cakes = rows;
+  const categories = await sql`SELECT name FROM categories ORDER BY position, id`;
+  kinds = categories.map(category => category.name);
 } catch {
   // Local preview stays usable before the database is connected.
 }
-const kinds = [...new Set(cakes.map(cake => cake.kind))];
 const firstCake = cakes[0];
 ---
 <!doctype html>
@@ -44,6 +46,7 @@ const firstCake = cakes[0];
     <aside class="notice" aria-label="Informasi pemesanan"><div class="wrap notice-inner"><span><strong>Pesan langsung.</strong> Pilih kue, lalu kirim rincian pesanan melalui WhatsApp.</span><span>Harga tercantum pada produk; ketersediaan dikonfirmasi lewat WhatsApp.</span></div></aside>
     <section class="wrap catalog" id="katalog" aria-labelledby="catalog-title">
       <div class="section-top"><div><p class="eyebrow">Pilihan rasa</p><h2 id="catalog-title">Kenalan dengan kuenya.</h2><p class="section-desc">Jelajahi pilihan kue basah dan pilih yang ingin Anda pesan.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button>{kinds.map(kind => <button type="button" data-filter={kind} aria-pressed="false">{kind}</button>)}</div></div>
+      <div class="catalog-search"><label for="catalog-search">Cari kue</label><div class="catalog-search-field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Cari nama atau jenis kue…" autocomplete="off" /></div></div>
       <div class="products">{cakes.map((cake, cardIndex) => <article class="product" data-kind={cake.kind} data-variants={JSON.stringify(cake.variants || [])} data-price={cake.price || 0} data-discount-price={cake.discount_price || 0}>
         <div class="product-gallery">
           <button class="product-image product-open" type="button" data-detail-open aria-label={`Lihat detail ${cake.name}`}><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" alt="" /><span class="photo-detail-label" aria-hidden="true">Lihat detail</span></button>
@@ -115,12 +118,28 @@ const firstCake = cakes[0];
     const filters = document.querySelectorAll<HTMLButtonElement>('.filters button');
     const products = document.querySelectorAll<HTMLElement>('.product');
     const empty = document.querySelector<HTMLElement>('#empty');
-    filters.forEach(button => button.addEventListener('click', () => {
-      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    const search = document.querySelector<HTMLInputElement>('#catalog-search');
+    let activeCategory = 'Semua';
+    function filterProducts() {
+      const query = search?.value.trim().toLocaleLowerCase('id-ID') || '';
       let visible = 0;
-      products.forEach(item => { item.hidden = button.dataset.filter !== 'Semua' && item.dataset.kind !== button.dataset.filter; if (!item.hidden) visible++; });
-      if (empty) empty.hidden = visible > 0;
+      products.forEach(item => {
+        const matchesCategory = activeCategory === 'Semua' || item.dataset.kind === activeCategory;
+        const searchable = `${item.querySelector('.product-meta')?.textContent || ''} ${item.querySelector('.product-description')?.textContent || ''}`.toLocaleLowerCase('id-ID');
+        item.hidden = !matchesCategory || !searchable.includes(query);
+        if (!item.hidden) visible++;
+      });
+      if (empty) {
+        empty.hidden = visible > 0;
+        empty.textContent = query ? 'Kue yang dicari belum ditemukan. Coba kata lain atau pilih kategori “Semua”.' : 'Belum ada kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.';
+      }
+    }
+    filters.forEach(button => button.addEventListener('click', () => {
+      activeCategory = button.dataset.filter || 'Semua';
+      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      filterProducts();
     }));
+    search?.addEventListener('input', filterProducts);
   </script>
   <script src="../scripts/cart.ts"></script>
   <script src="../scripts/gallery.ts"></script>

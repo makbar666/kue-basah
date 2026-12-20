@@ -1,8 +1,8 @@
 {
   "products": [
-    { "name": "Klepon", "detail": "Kelapa parut & gula merah", "description": "Bola ketan berlapis kelapa parut dengan isian gula merah yang lumer saat digigit.", "kind": "Manis", "images": ["/images/klepon.webp", "/images/klepon-2.webp"] },
-    { "name": "Dadar gulung", "detail": "Pandan & unti kelapa", "description": "Kulit dadar pandan membungkus unti kelapa manis. Lembut di luar, berserat di bagian isi.", "kind": "Manis", "images": ["/images/dadar.webp", "/images/dadar-2.webp"] },
-    { "name": "Lemper ayam", "detail": "Ketan gurih & ayam suwir", "description": "Ketan dengan isian ayam suwir, dibungkus daun pisang agar mudah dibawa dan dinikmati.", "kind": "Gurih", "images": ["/images/lemper.webp", "/images/lemper-2.webp"] },
-    { "name": "Kue lapis", "detail": "Lapis lembut warna warni", "description": "Potongan kue kukus berlapis dengan tekstur kenyal dan rasa manis ringan di tiap lapisnya.", "kind": "Manis", "images": ["/images/lapis.webp", "/images/lapis-2.webp"] }
+    { "name": "Klepon", "detail": "Kelapa parut & gula merah", "description": "Bola ketan berlapis kelapa parut dengan isian gula merah yang lumer saat digigit.", "kind": "Jajan pasar", "images": ["/images/klepon.webp", "/images/klepon-2.webp"] },
+    { "name": "Dadar gulung", "detail": "Pandan & unti kelapa", "description": "Kulit dadar pandan membungkus unti kelapa manis. Lembut di luar, berserat di bagian isi.", "kind": "Jajan pasar", "images": ["/images/dadar.webp", "/images/dadar-2.webp"] },
+    { "name": "Lemper ayam", "detail": "Ketan gurih & ayam suwir", "description": "Ketan dengan isian ayam suwir, dibungkus daun pisang agar mudah dibawa dan dinikmati.", "kind": "Jajan pasar", "images": ["/images/lemper.webp", "/images/lemper-2.webp"] },
+    { "name": "Kue lapis", "detail": "Lapis lembut warna warni", "description": "Potongan kue kukus berlapis dengan tekstur kenyal dan rasa manis ringan di tiap lapisnya.", "kind": "Jajan pasar", "images": ["/images/lapis.webp", "/images/lapis-2.webp"] }
   ]
 }

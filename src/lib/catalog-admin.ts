@@ -5,7 +5,7 @@ export type ProductInput = {
   name: string;
   detail: string;
   description: string;
-  kind: 'Manis' | 'Gurih';
+  kind: string;
   images: string[];
   variants: Variant[];
   price: number | null;
@@ -33,7 +33,7 @@ export function validateProduct(value: unknown): string | null {
   if (typeof product.name !== 'string' || !product.name.trim() || product.name.length > 100 ||
       typeof product.detail !== 'string' || !product.detail.trim() || product.detail.length > 180 ||
       typeof product.description !== 'string' || !product.description.trim() || product.description.length > 1000 ||
-      !['Manis', 'Gurih'].includes(product.kind || '') ||
+      typeof product.kind !== 'string' || !product.kind.trim() || product.kind.length > 60 ||
       !Array.isArray(product.images) || !product.images.length || product.images.length > 12 ||
       product.images.some(image => typeof image !== 'string' || !image.trim()) ||
       !Array.isArray(product.variants)) return 'Lengkapi data dan foto produk.';

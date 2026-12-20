@@ -24,7 +24,7 @@ const productId = Astro.params.id;
           <label class="field">Nama kue<input name="name" required maxlength="100" autocomplete="off" /></label>
           <label class="field">Rasa / bahan singkat<input name="detail" required maxlength="180" autocomplete="off" /></label>
           <label class="field field-description">Deskripsi<textarea name="description" required maxlength="1000" rows="4"></textarea></label>
-          <label class="field">Kategori<select name="kind"><option value="Manis">Manis</option><option value="Gurih">Gurih</option></select></label>
+          <label class="field">Kategori<select name="kind" required><option value="">Memuat kategori…</option></select></label>
         </div>
         <label class="field" id="new-base-price-field">Harga produk (Rp)<input id="new-base-price" type="number" min="1" step="1" placeholder="Contoh: 10000" required /></label>
         <label class="field" id="new-discount-field">Harga diskon (Rp, opsional)<input id="new-discount-price" type="number" min="1" step="1" placeholder="Kosongkan jika tidak diskon" /></label>

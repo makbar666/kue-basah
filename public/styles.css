@@ -6,7 +6,10 @@
 .hero-art span{z-index:1;color:#fff;text-shadow:0 1px 3px rgba(24,55,43,.5)}
 .product-image img{object-fit:cover}
 .gallery-choices{display:flex;gap:8px;margin-top:10px}
+.product-gallery{min-width:0;width:100%}
+.product-gallery .gallery-choices{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;padding:2px 2px 6px;scrollbar-width:thin}
 .gallery-choice{width:51px;height:51px;min-width:44px;min-height:44px;padding:2px;border:2px solid transparent;border-radius:3px;background:transparent}
+.product-gallery .gallery-choice{flex:0 0 51px}
 .gallery-choice img{width:100%;height:100%;object-fit:cover}
 .gallery-choice[aria-pressed=true]{border-color:#191919}
 .gallery-choice:hover{border-color:#9b302b;transform:translateY(-2px)}
@@ -153,7 +156,7 @@ nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-h
   .product-meta{display:flex;align-items:flex-start}
   .product small{margin-top:0}
   .product .product-description{font-size:1rem;line-height:1.6}
-  .gallery-choice{width:56px;height:56px}
+  .product-gallery .gallery-choice{flex-basis:56px;width:56px;height:56px}
 }
 
 
@@ -220,6 +223,13 @@ nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-h
 .hero-slide-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent}
 .hero-slide-controls button::before{content:"";width:28px;height:8px;border-radius:4px;background:rgba(255,255,255,.55)}
 .hero-slide-controls button[aria-current=true]::before{background:#f7d638}
+.catalog-search{display:grid;gap:8px;width:min(460px,100%);margin:-4px 0 32px}
+.catalog-search label{font-size:.85rem;font-weight:700;color:#493e31}
+.catalog-search-field{position:relative;display:flex;align-items:center}
+.catalog-search-field svg{position:absolute;left:15px;pointer-events:none;color:#685e50}
+.catalog-search input{width:100%;min-height:48px;padding:10px 14px 10px 46px;border:1px solid #8c7d51;border-radius:3px;background:#fffdf7;color:#191919;font:inherit}
+.catalog-search input::placeholder{color:#746a5c}
+.catalog-search input:focus-visible{outline:3px solid #9b302b;outline-offset:3px}
 @media(max-width:900px){.hero-catalog{min-height:390px}}
 @media(max-width:640px){.hero-catalog{min-height:400px}.hero-catalog .hero-slide-info{right:18px;bottom:50px;left:20px}.hero-slide-controls{right:18px;bottom:8px;left:8px}}
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}

@@ -14,6 +14,7 @@ const imageInput = document.querySelector<HTMLInputElement>('#new-image-files')!
 const variantsList = document.querySelector<HTMLElement>('#new-variants')!;
 const basePrice = document.querySelector<HTMLInputElement>('#new-base-price')!;
 const discountPrice = document.querySelector<HTMLInputElement>('#new-discount-price')!;
+const categorySelect = form.elements.namedItem('kind') as HTMLSelectElement;
 let images: string[] = [];
 
 function renderPhotos() {
@@ -75,6 +76,17 @@ async function loadProduct() {
   try {
     if (productId && !/^[1-9]\d*$/.test(productId)) throw new Error('Alamat produk tidak valid. Kembali ke katalog dan pilih Edit lagi.');
     const jwt = await getToken();
+    const categoriesResponse = await fetch('/api/categories/', { headers: { Authorization: `Bearer ${jwt}` } });
+    const categoriesData = await categoriesResponse.json();
+    if (!categoriesResponse.ok) throw new Error(categoriesData.error || 'Kategori gagal dimuat.');
+    categorySelect.replaceChildren();
+    for (const category of categoriesData.categories as { name: string }[]) {
+      const option = document.createElement('option');
+      option.value = category.name;
+      option.textContent = category.name;
+      categorySelect.append(option);
+    }
+    if (!categorySelect.options.length) throw new Error('Belum ada kategori. Tambahkan kategori melalui halaman admin.');
     if (!productId) { notice.textContent = ''; return; }
     notice.textContent = 'Memuat produk…';
     const response = await fetch(`/api/catalog/${productId}`, { headers: { Authorization: `Bearer ${jwt}` } });
@@ -120,7 +132,7 @@ form.addEventListener('submit', async event => {
       name: String(values.get('name') || '').trim(),
       detail: String(values.get('detail') || '').trim(),
       description: String(values.get('description') || '').trim(),
-      kind: String(values.get('kind') || 'Manis'),
+      kind: String(values.get('kind') || ''),
       images: uploaded,
       variants,
       price,
