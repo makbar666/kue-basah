@@ -6,6 +6,7 @@ const detailKind = document.querySelector<HTMLElement>('#product-detail-kind')!;
 const detailFlavor = document.querySelector<HTMLElement>('#product-detail-flavor')!;
 const detailDescription = document.querySelector<HTMLElement>('#product-detail-description')!;
 const detailPrice = document.querySelector<HTMLElement>('#detail-price')!;
+const detailMinOrder = document.querySelector<HTMLElement>('#detail-min-order')!;
 const detailVariants = document.querySelector<HTMLFieldSetElement>('#product-detail-variants')!;
 let currentCard: HTMLElement | null = null;
 let returnFocus: HTMLElement | null = null;
@@ -19,6 +20,9 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
   detailKind.textContent = card.dataset.kind || '';
   detailFlavor.textContent = card.querySelector<HTMLElement>('.product-meta p')?.textContent || '';
   detailDescription.textContent = card.querySelector<HTMLElement>('.product-description')?.textContent || '';
+  const minOrder = Number(card.dataset.minOrder) || 1;
+  detailMinOrder.hidden = minOrder <= 1;
+  detailMinOrder.textContent = minOrder > 1 ? `Minimal pesan ${minOrder} item.` : '';
   detailPrice.replaceChildren(...Array.from(card.querySelector<HTMLElement>('.product-variant-summary')?.childNodes || [], node => node.cloneNode(true)));
   if (!detailPrice.textContent) detailPrice.textContent = 'Harga belum diatur';
   document.querySelector<HTMLButtonElement>('#product-detail-add')!.disabled = !!card.querySelector<HTMLButtonElement>('[data-add]')?.disabled;

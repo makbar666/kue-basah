@@ -3,10 +3,10 @@ import catalog from '../data/catalog.json';
 import { sql } from '../lib/database';
 interface Props { fullCatalog: boolean }
 const { fullCatalog } = Astro.props;
-let cakes: Array<{ name: string; detail: string; description: string; kind: string; images: string[]; variants?: { name: string; price: number; discountPrice?: number | null }[]; price?: number | null; discount_price?: number | null }> = catalog.products.filter(cake => cake.name && cake.images?.length);
+let cakes: Array<{ name: string; detail: string; description: string; kind: string; images: string[]; variants?: { name: string; price: number; discountPrice?: number | null }[]; price?: number | null; discount_price?: number | null; min_order_quantity?: number }> = catalog.products.filter(cake => cake.name && cake.images?.length);
 let kinds = [...new Set(cakes.map(cake => cake.kind))];
 try {
-  const rows = await sql`SELECT name, detail, description, kind, images, variants, price, discount_price FROM products ORDER BY position, name`;
+  const rows = await sql`SELECT name, detail, description, kind, images, variants, price, discount_price, min_order_quantity FROM products ORDER BY position, name`;
   cakes = rows;
   const categories = await sql`SELECT name FROM categories ORDER BY position, id`;
   kinds = categories.map(category => category.name);
@@ -50,7 +50,7 @@ const firstCake = cakes[0];
       {fullCatalog && <a class="catalog-back" href="/">← Kembali ke beranda</a>}
       <div class="section-top"><div><p class="eyebrow">{fullCatalog ? 'Katalog lengkap' : 'Pilihan rasa'}</p><h2 id="catalog-title">{fullCatalog ? 'Semua produk.' : 'Kenalan dengan kuenya.'}</h2><p class="section-desc">Jelajahi pilihan kue basah dan pilih yang ingin Anda pesan.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button>{kinds.map(kind => <button type="button" data-filter={kind} aria-pressed="false">{kind}</button>)}</div></div>
       <div class="catalog-search"><label for="catalog-search">Cari kue</label><div class="catalog-search-field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Cari nama atau jenis kue…" autocomplete="off" /></div></div>
-      <div class="products">{cakes.map((cake, cardIndex) => <article class="product" data-kind={cake.kind} data-variants={JSON.stringify(cake.variants || [])} data-price={cake.price || 0} data-discount-price={cake.discount_price || 0}>
+      <div class="products">{cakes.map((cake, cardIndex) => <article class="product" data-kind={cake.kind} data-variants={JSON.stringify(cake.variants || [])} data-price={cake.price || 0} data-discount-price={cake.discount_price || 0} data-min-order={cake.min_order_quantity || 1}>
         <div class="product-gallery">
           <button class="product-image product-open" type="button" data-detail-open aria-label={`Lihat detail ${cake.name}`}><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" alt="" /><span class="photo-detail-label" aria-hidden="true">Lihat detail</span></button>
           <div class="gallery-choices" role="group" aria-label={`Pilih foto ${cake.name}`}>
@@ -60,6 +60,7 @@ const firstCake = cakes[0];
         <div class="product-meta"><div><h3><button class="product-title-button" type="button" data-detail-open>{cake.name}</button></h3>{cake.detail.trim().toLowerCase() !== cake.kind.trim().toLowerCase() && <p>{cake.detail}</p>}</div><small>{cake.kind}</small></div>
         <p class="product-description">{cake.description}</p>
         <div class="product-purchase">
+          {(cake.min_order_quantity || 1) > 1 && <p class="product-min-order">Minimal pesan {cake.min_order_quantity} item</p>}
           {!!cake.variants?.length && <fieldset class="product-variants"><legend>Pilih varian</legend><div class="variant-choices">{cake.variants.map((variant, index) => <label class="product-variant-choice"><input type="radio" name={`variant-${cardIndex}`} value={variant.name} data-price={variant.price} data-discount-price={variant.discountPrice || 0} checked={index === 0} /><span>{variant.name}</span></label>)}</div></fieldset>}
           <p class="product-variant-summary"><span class="price-caption">Harga</span>{(cake.variants?.[0]?.discountPrice || cake.discount_price) && <del>Rp{(cake.variants?.[0]?.price || cake.price || 0).toLocaleString('id-ID')}</del>}<strong>{cake.variants?.length ? `Rp${(cake.variants[0].discountPrice || cake.variants[0].price).toLocaleString('id-ID')}` : cake.price ? `Rp${(cake.discount_price || cake.price).toLocaleString('id-ID')}` : 'Harga belum diatur'}</strong></p>
           <button class="add-button" type="button" data-add={cake.name} disabled={!cake.variants?.length && !cake.price} aria-label={`Masukkan ${cake.name} ke keranjang`}>{cake.variants?.length || cake.price ? 'Masukkan ke keranjang' : 'Belum dapat dipesan'}</button>
@@ -91,6 +92,7 @@ const firstCake = cakes[0];
         <p class="detail-flavor" id="product-detail-flavor">{firstCake?.detail || ""}</p>
         <p class="detail-description" id="product-detail-description">{firstCake?.description || ""}</p>
         <fieldset class="product-variants detail-variants" id="product-detail-variants" hidden><legend>Pilih varian</legend></fieldset>
+        <p class="detail-min-order" id="detail-min-order" hidden></p>
         <p class="detail-price" id="detail-price">Pilih varian untuk melihat harga.</p>
         <button class="button detail-add" type="button" id="product-detail-add">Masukkan ke keranjang</button>
       </div>
@@ -102,6 +104,7 @@ const firstCake = cakes[0];
       <div id="cart-view">
         <p class="cart-intro">Atur jumlah kue sebelum melanjutkan. Harga mengikuti varian yang dipilih.</p>
         <div id="cart-items" aria-live="polite"></div>
+        <p id="cart-minimum-notice" class="cart-minimum-notice" role="status" hidden></p>
         <p class="cart-empty" id="cart-empty">Keranjang masih kosong. Pilih kue dari katalog untuk memulai.</p>
         <div class="cart-footer"><span id="cart-total">0 kue dipilih</span><button class="button" id="checkout-start" type="button" disabled>Lanjut checkout</button></div>
       </div>

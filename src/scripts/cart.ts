@@ -5,7 +5,8 @@ const catalog = cards.flatMap(card => {
   const name = card.querySelector<HTMLButtonElement>('[data-add]')?.dataset.add || '';
   let variants: { name: string; price: number; discountPrice?: number | null }[] = [];
   try { variants = JSON.parse(card.dataset.variants || '[]'); } catch {}
-  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.discountPrice || variant.price, regularPrice: variant.price })) : [{ key: name, name, variant: '', price: Number(card.dataset.discountPrice) || Number(card.dataset.price) || 0, regularPrice: Number(card.dataset.price) || 0 }];
+  const minOrder = Math.max(1, Number(card.dataset.minOrder) || 1);
+  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.discountPrice || variant.price, regularPrice: variant.price, minOrder })) : [{ key: name, name, variant: '', price: Number(card.dataset.discountPrice) || Number(card.dataset.price) || 0, regularPrice: Number(card.dataset.price) || 0, minOrder }];
 });
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 
@@ -28,6 +29,7 @@ cards.forEach(card => {
   }));
 });
 const storageKey = 'om-saf-kue-cart-v1';
+const requestsKey = 'om-saf-kue-requests-v1';
 const dialog = document.querySelector<HTMLDialogElement>('#cart-dialog')!;
 const trigger = document.querySelector<HTMLButtonElement>('#cart-trigger')!;
 const count = document.querySelector<HTMLElement>('#cart-count')!;
@@ -38,6 +40,7 @@ const cartView = document.querySelector<HTMLElement>('#cart-view')!;
 const cartItems = document.querySelector<HTMLElement>('#cart-items')!;
 const cartEmpty = document.querySelector<HTMLElement>('#cart-empty')!;
 const cartTotal = document.querySelector<HTMLElement>('#cart-total')!;
+const minimumNotice = document.querySelector<HTMLElement>('#cart-minimum-notice')!;
 const checkoutStart = document.querySelector<HTMLButtonElement>('#checkout-start')!;
 const checkoutForm = document.querySelector<HTMLFormElement>('#checkout-form')!;
 const checkoutSummary = document.querySelector<HTMLElement>('#checkout-summary')!;
@@ -45,6 +48,7 @@ const checkoutSuccess = document.querySelector<HTMLElement>('#checkout-success')
 const orderOutput = document.querySelector<HTMLElement>('#order-output')!;
 const sellerPhone = dialog.dataset.whatsapp?.replace(/\D/g, '') || '';
 let cart: Cart = {};
+let requests: Record<string, string> = {};
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem('rasa-rumah-cart-v1') || '{}') as Record<string, unknown>;
@@ -57,6 +61,15 @@ try {
 } catch {
   cart = {};
 }
+try {
+  const saved = JSON.parse(localStorage.getItem(requestsKey) || '{}') as Record<string, unknown>;
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    for (const item of catalog) {
+      const note = saved[item.name];
+      if (typeof note === 'string') requests[item.name] = note.slice(0, 500);
+    }
+  }
+} catch { requests = {}; }
 
 if (!sellerPhone) {
   document.querySelector<HTMLButtonElement>('#checkout-submit')!.textContent = 'Siapkan pesanan';
@@ -64,11 +77,22 @@ if (!sellerPhone) {
 }
 
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch { /* Keranjang tetap aktif selama tab terbuka. */ }
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(cart));
+    localStorage.setItem(requestsKey, JSON.stringify(requests));
+  } catch { /* Keranjang tetap aktif selama tab terbuka. */ }
 }
 
 function total() {
   return Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+}
+
+function productQuantity(name: string) {
+  return catalog.reduce((sum, item) => sum + (item.name === name ? cart[item.key] || 0 : 0), 0);
+}
+
+function minimumIssues() {
+  return catalog.filter((item, index) => catalog.findIndex(other => other.name === item.name) === index && item.minOrder > 1 && productQuantity(item.name) > 0 && productQuantity(item.name) < item.minOrder);
 }
 
 function showCart() {
@@ -81,6 +105,7 @@ function showCart() {
 
 function render() {
   cartItems.replaceChildren();
+  const requestShown = new Set<string>();
   for (const item of catalog) {
     const name = item.key;
     const qty = cart[name];
@@ -156,6 +181,20 @@ function render() {
       title.append(variantLabel);
     }
     title.append(price);
+    if (item.minOrder > 1 && productQuantity(item.name) >= item.minOrder && !requestShown.has(item.name)) {
+      const requestLabel = document.createElement('label');
+      requestLabel.className = 'cart-request-label';
+      requestLabel.textContent = 'Request khusus (opsional)';
+      const requestInput = document.createElement('textarea');
+      requestInput.rows = 2;
+      requestInput.maxLength = 500;
+      requestInput.placeholder = 'Contoh: pilihan isi atau catatan untuk produk ini';
+      requestInput.value = requests[item.name] || '';
+      requestInput.addEventListener('input', () => { requests[item.name] = requestInput.value; save(); });
+      requestLabel.append(requestInput);
+      title.append(requestLabel);
+      requestShown.add(item.name);
+    }
     row.append(title, controls);
     cartItems.append(row);
   }
@@ -173,7 +212,10 @@ function render() {
   const amount = catalog.reduce((sum, item) => sum + (cart[item.key] || 0) * item.price, 0);
   cartTotal.textContent = amount ? `${number} kue · ${money(amount)}` : `${number} kue dipilih`;
   cartEmpty.hidden = number > 0;
-  checkoutStart.disabled = number === 0;
+  const issues = minimumIssues();
+  minimumNotice.hidden = issues.length === 0;
+  minimumNotice.textContent = issues.map(item => `${item.name}: tambah ${item.minOrder - productQuantity(item.name)} item lagi (minimal ${item.minOrder}).`).join(' ');
+  checkoutStart.disabled = number === 0 || issues.length > 0;
   save();
 }
 
@@ -182,6 +224,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach(button => but
   const variant = card.querySelector<HTMLInputElement>('.product-variant-choice input:checked')?.value;
   const name = variant ? `${button.dataset.add}::${variant}` : button.dataset.add!;
   cart[name] = Math.min(99, (cart[name] || 0) + 1);
+  cartOpener = button;
   showCart();
   dialog.showModal();
 }));
@@ -200,6 +243,7 @@ dialog.addEventListener('close', () => cartOpener.focus());
 cartItems.addEventListener('click', event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
   if (!button) return;
+  const changedName = catalog.find(item => item.key === (button.dataset.remove || button.dataset.change))?.name;
   if (button.dataset.remove) delete cart[button.dataset.remove];
   if (button.dataset.change) {
     const name = button.dataset.change;
@@ -207,16 +251,23 @@ cartItems.addEventListener('click', event => {
     if (next <= 0) delete cart[name];
     else cart[name] = Math.min(99, next);
   }
+  if (changedName && !productQuantity(changedName)) delete requests[changedName];
   render();
 });
 
 checkoutStart.addEventListener('click', () => {
-  if (!total()) return;
+  if (!total() || minimumIssues().length) return;
   checkoutSummary.replaceChildren();
   for (const item of catalog) {
     if (!cart[item.key]) continue;
     const line = document.createElement('p');
     line.textContent = `${cart[item.key]} × ${item.name}${item.variant ? ` · ${item.variant}` : ''}${item.price ? ` = ${money(cart[item.key] * item.price)}` : ''}`;
+    checkoutSummary.append(line);
+  }
+  for (const itemName of new Set(catalog.filter(item => cart[item.key]).map(item => item.name))) {
+    if (!requests[itemName]?.trim()) continue;
+    const line = document.createElement('p');
+    line.textContent = `Request ${itemName}: ${requests[itemName].trim()}`;
     checkoutSummary.append(line);
   }
   const amount = catalog.reduce((sum, item) => sum + (cart[item.key] || 0) * item.price, 0);
@@ -231,14 +282,15 @@ document.querySelector<HTMLButtonElement>('#checkout-back')!.addEventListener('c
 
 checkoutForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (!checkoutForm.reportValidity() || !total()) return;
+  if (!checkoutForm.reportValidity() || !total() || minimumIssues().length) return;
   const fields = new FormData(checkoutForm);
   const name = String(fields.get('name') || '').trim();
   const phone = String(fields.get('phone') || '').trim();
   const note = String(fields.get('note') || '').trim();
   if (!name || !phone) return;
   const amount = catalog.reduce((sum, item) => sum + (cart[item.key] || 0) * item.price, 0);
-  const lines = ['Halo, saya ingin memesan kue basah:', ...catalog.filter(item => cart[item.key]).map(item => `- ${cart[item.key]} × ${item.name}${item.variant ? ` (${item.variant})` : ''}${item.price ? ` @ ${money(item.price)} = ${money(cart[item.key] * item.price)}` : ''}`), ...(amount ? [`Total: ${money(amount)}`] : []), '', `Nama: ${name}`, `WhatsApp: ${phone}`, ...(note ? [`Catatan: ${note}`] : []), '', 'Mohon konfirmasi harga dan ketersediaan.'];
+  const productRequests = [...new Set(catalog.filter(item => cart[item.key]).map(item => item.name))].flatMap(itemName => requests[itemName]?.trim() ? [`Request ${itemName}: ${requests[itemName].trim()}`] : []);
+  const lines = ['Halo, saya ingin memesan kue basah:', ...catalog.filter(item => cart[item.key]).map(item => `- ${cart[item.key]} × ${item.name}${item.variant ? ` (${item.variant})` : ''}${item.price ? ` @ ${money(item.price)} = ${money(cart[item.key] * item.price)}` : ''}`), ...productRequests, ...(amount ? [`Total: ${money(amount)}`] : []), '', `Nama: ${name}`, `WhatsApp: ${phone}`, ...(note ? [`Catatan: ${note}`] : []), '', 'Mohon konfirmasi harga dan ketersediaan.'];
   const message = lines.join('\n');
   if (sellerPhone) {
     window.location.href = `https://wa.me/${sellerPhone}?text=${encodeURIComponent(message)}`;
