@@ -1,36 +1,30 @@
 import { authClient } from '../lib/auth';
+import { uploadImage } from '../lib/upload-image';
 
 type Product = { name: string; detail: string; description: string; kind: string; images: string[] };
 const form = document.querySelector<HTMLFormElement>('#new-product-form')!;
 const list = document.querySelector<HTMLElement>('#new-image-list')!;
 const notice = document.querySelector<HTMLElement>('#new-notice')!;
 const saveButton = document.querySelector<HTMLButtonElement>('#new-save')!;
+const imageInput = document.querySelector<HTMLInputElement>('#new-image-files')!;
 
-function addImage(value = '') {
-  const row = document.createElement('div');
-  row.className = 'image-row';
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.placeholder = '/images/nama-foto.webp';
-  input.value = value;
-  input.required = true;
-  input.setAttribute('aria-label', `Alamat foto ${list.children.length + 1}`);
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.className = 'remove-image';
-  remove.textContent = 'Hapus foto';
-  remove.addEventListener('click', () => {
-    if (list.children.length === 1) return;
-    row.remove();
-    list.querySelectorAll('input').forEach((field, index) => field.setAttribute('aria-label', `Alamat foto ${index + 1}`));
+imageInput.addEventListener('change', () => {
+  list.replaceChildren();
+  [...(imageInput.files || [])].forEach(file => {
+    const item = document.createElement('div');
+    item.className = 'upload-preview-item';
+    const image = document.createElement('img');
+    image.src = URL.createObjectURL(file);
+    image.alt = '';
+    image.width = 64;
+    image.height = 64;
+    image.addEventListener('load', () => URL.revokeObjectURL(image.src), { once: true });
+    const label = document.createElement('span');
+    label.textContent = file.name;
+    item.append(image, label);
+    list.append(item);
   });
-  row.append(input, remove);
-  list.append(row);
-  return input;
-}
-
-addImage();
-document.querySelector<HTMLButtonElement>('#new-add-image')!.addEventListener('click', () => addImage().focus());
+});
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -41,8 +35,13 @@ form.addEventListener('submit', async event => {
     const jwt = session.data?.session?.token;
     if (session.error || !jwt) throw new Error('Sesi habis. Silakan masuk kembali melalui halaman admin.');
     const values = new FormData(form);
-    const images = [...list.querySelectorAll('input')].map(input => input.value.trim());
-    if (images.some(image => !image.startsWith('/images/') || image === '/images/')) throw new Error('Setiap foto harus memakai alamat file di folder /images/.');
+    const files = [...(imageInput.files || [])];
+    if (!files.length || files.length > 12) throw new Error('Pilih 1 sampai 12 foto produk.');
+    const images: string[] = [];
+    for (const file of files) {
+      notice.textContent = `Mengunggah foto ${images.length + 1} dari ${files.length}…`;
+      images.push(await uploadImage(file, jwt));
+    }
     const product: Product = {
       name: String(values.get('name') || '').trim(),
       detail: String(values.get('detail') || '').trim(),

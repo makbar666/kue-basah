@@ -43,7 +43,7 @@ export default async function handler(request, response) {
     const detail = typeof item.detail === 'string' ? item.detail.trim() : '';
     const description = typeof item.description === 'string' ? item.description.trim() : '';
     const kind = item.kind === 'Manis' || item.kind === 'Gurih' ? item.kind : '';
-    const images = Array.isArray(item.images) ? item.images.filter(value => typeof value === 'string' && value.startsWith('/images/')).slice(0, 12) : [];
+    const images = Array.isArray(item.images) ? item.images.filter(value => typeof value === 'string' && (value.startsWith('/images/') || /^\/api\/image\?id=[0-9a-f-]{36}$/i.test(value))).slice(0, 12) : [];
     if (!name || name.length > 100 || !detail || detail.length > 180 || !description || description.length > 1000 || !kind || !images.length || names.has(name.toLocaleLowerCase('id'))) {
       return response.status(400).json({ error: 'Periksa nama unik, deskripsi, kategori, dan foto setiap produk.' });
     }

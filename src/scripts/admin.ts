@@ -1,4 +1,5 @@
 import { authClient } from "../lib/auth";
+import { uploadImage } from '../lib/upload-image';
 
 type Product = { name: string; detail: string; description: string; kind: string; images: string[] };
 const authPanel = document.querySelector<HTMLElement>("#auth-panel")!;
@@ -11,6 +12,7 @@ const modeButton = document.querySelector<HTMLButtonElement>("#auth-mode")!;
 let signingUp = false;
 let verifyingEmail = false;
 let products: Product[] = [];
+const pendingUploads = new Map<Product, File[]>();
 
 function notice(target: HTMLElement, text: string) { target.textContent = text; }
 async function token() {
@@ -160,35 +162,69 @@ function renderProducts() {
     const imageLabel = document.createElement('div');
     imageLabel.className = 'field';
     const label = document.createElement('strong');
-    label.textContent = 'Foto produk (alamat di /images/)';
+    label.textContent = 'Foto produk';
     imageLabel.append(label);
     const imageRows = document.createElement('div');
-    imageRows.className = 'images-list';
+    imageRows.className = 'upload-preview';
     const renderImages = () => {
       imageRows.replaceChildren();
       product.images.forEach((photo, imageIndex) => {
-        const imageRow = document.createElement('div');
-        imageRow.className = 'image-row';
-        const input = document.createElement('input');
-        input.value = photo;
-        input.setAttribute('aria-label', `Alamat foto ${imageIndex + 1}`);
-        input.addEventListener('input', () => { product.images[imageIndex] = input.value; if (imageIndex === 0) image.src = input.value || '/om-saf-kue-logo.png'; });
+        const item = document.createElement('div');
+        item.className = 'upload-preview-item';
+        const preview = document.createElement('img');
+        preview.src = photo;
+        preview.alt = '';
+        preview.width = 64;
+        preview.height = 64;
+        const text = document.createElement('span');
+        text.textContent = `Foto ${imageIndex + 1}`;
         const remove = document.createElement('button');
         remove.className = 'remove-image';
         remove.type = 'button';
-        remove.textContent = 'Hapus foto';
-        remove.addEventListener('click', () => { product.images.splice(imageIndex, 1); photosCell.textContent = String(product.images.filter(Boolean).length); image.src = product.images[0] || '/om-saf-kue-logo.png'; renderImages(); });
-        imageRow.append(input, remove);
-        imageRows.append(imageRow);
+        remove.textContent = 'Hapus';
+        remove.setAttribute('aria-label', `Hapus foto ${imageIndex + 1} ${product.name}`);
+        remove.addEventListener('click', () => {
+          product.images.splice(imageIndex, 1);
+          photosCell.textContent = String(product.images.length);
+          image.src = product.images[0] || '/om-saf-kue-logo.png';
+          renderImages();
+        });
+        item.append(preview, text, remove);
+        imageRows.append(item);
+      });
+      (pendingUploads.get(product) || []).forEach(file => {
+        const item = document.createElement('div');
+        item.className = 'upload-preview-item pending-photo';
+        const preview = document.createElement('img');
+        preview.src = URL.createObjectURL(file);
+        preview.alt = '';
+        preview.width = 64;
+        preview.height = 64;
+        preview.addEventListener('load', () => URL.revokeObjectURL(preview.src), { once: true });
+        const text = document.createElement('span');
+        text.textContent = `${file.name} · belum disimpan`;
+        item.append(preview, text);
+        imageRows.append(item);
       });
     };
     renderImages();
-    const addImage = document.createElement('button');
-    addImage.className = 'text-button add-image';
-    addImage.type = 'button';
-    addImage.textContent = '+ Tambah alamat foto';
-    addImage.addEventListener('click', () => { product.images.push(''); renderImages(); imageRows.lastElementChild?.querySelector('input')?.focus(); });
-    imageLabel.append(imageRows, addImage);
+    const uploadLabel = document.createElement('label');
+    uploadLabel.className = 'upload-label';
+    uploadLabel.textContent = 'Tambah foto dari perangkat';
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/jpeg,image/png,image/webp';
+    fileInput.multiple = true;
+    fileInput.setAttribute('aria-label', `Tambah foto ${product.name}`);
+    fileInput.addEventListener('change', () => {
+      pendingUploads.set(product, [...(fileInput.files || [])]);
+      renderImages();
+    });
+    uploadLabel.append(fileInput);
+    const help = document.createElement('small');
+    help.className = 'upload-help';
+    help.textContent = 'JPG, PNG, atau WebP · maksimal 2 MB per foto. Foto baru diunggah saat Simpan perubahan.';
+    imageLabel.append(imageRows, uploadLabel, help);
     editor.append(imageLabel);
     editorCell.append(editor);
     editorRow.append(editorCell);
@@ -254,8 +290,21 @@ document.querySelector<HTMLButtonElement>('#save-products')!.addEventListener('c
   try {
     const jwt = await token();
     if (!jwt) throw new Error('Sesi habis. Masuk kembali.');
+    for (const product of products) {
+      const files = pendingUploads.get(product) || [];
+      if (product.images.length + files.length > 12) throw new Error(`${product.name}: maksimal 12 foto.`);
+      const uploaded: string[] = [];
+      for (const file of files) {
+        notice(saveNotice, `Mengunggah ${file.name}…`);
+        uploaded.push(await uploadImage(file, jwt));
+      }
+      product.images.push(...uploaded);
+      pendingUploads.delete(product);
+    }
+    notice(saveNotice, 'Menyimpan perubahan…');
     const response = await fetch('/api/catalog', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` }, body: JSON.stringify({ products }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Katalog gagal disimpan.');
+    renderProducts();
     notice(saveNotice, 'Katalog berhasil disimpan. Perubahan tampil di halaman publik.');
   } catch (error) { notice(saveNotice, error instanceof Error ? error.message : 'Katalog gagal disimpan.'); }
   finally { button.disabled = false; }

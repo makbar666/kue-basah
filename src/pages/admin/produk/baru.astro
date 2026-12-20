@@ -25,7 +25,7 @@ import '../../../styles/admin.css';
           <label class="field field-description">Deskripsi<textarea name="description" required maxlength="1000" rows="4"></textarea></label>
           <label class="field">Kategori<select name="kind"><option value="Manis">Manis</option><option value="Gurih">Gurih</option></select></label>
         </div>
-        <fieldset class="photo-fieldset"><legend>Foto produk</legend><p class="help">Gunakan alamat foto yang sudah tersimpan di <code>public/images</code>, misalnya <code>/images/klepon.webp</code>.</p><div id="new-image-list" class="images-list"></div><button class="text-button add-image" id="new-add-image" type="button">+ Tambah alamat foto</button></fieldset>
+        <fieldset class="photo-fieldset"><legend>Foto produk</legend><p class="help">Pilih foto JPG, PNG, atau WebP. Maksimal 2 MB per foto; foto pertama menjadi gambar utama.</p><input id="new-image-files" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto produk" multiple required /><div id="new-image-list" class="upload-preview" aria-live="polite"></div></fieldset>
         <div class="new-form-actions"><a class="text-button cancel-link" href="/admin/">Batal</a><button class="button" id="new-save" type="submit">Simpan produk</button></div>
         <p class="notice" id="new-notice" role="status"></p>
       </form>
