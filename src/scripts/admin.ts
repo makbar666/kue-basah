@@ -1,8 +1,10 @@
-import { addVariantRow, readVariants, type Variant } from './variants';
+import { addVariantRow, readVariants, readPrice, updatePriceField, type Variant } from './variants';
+import { installFetchLoading } from './fetch-loading';
 import { authClient } from "../lib/auth";
 import { uploadImage } from '../lib/upload-image';
+installFetchLoading();
 
-type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; id?: number };
+type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; id?: number };
 const authPanel = document.querySelector<HTMLElement>("#auth-panel")!;
 const catalogPanel = document.querySelector<HTMLElement>("#catalog-panel")!;
 const form = document.querySelector<HTMLFormElement>("#auth-form")!;
@@ -85,7 +87,10 @@ function renderProducts() {
     name.textContent = product.name || 'Produk baru';
     const detail = document.createElement('small');
     detail.textContent = product.detail || 'Tambahkan rasa atau bahan singkat';
-    info.append(name, detail);
+    const priceInfo = document.createElement('small');
+    priceInfo.className = 'product-price-info';
+    priceInfo.textContent = product.variants?.length ? `${product.variants.length} varian · mulai Rp${Math.min(...product.variants.map(variant => variant.price)).toLocaleString('id-ID')}` : product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur';
+    info.append(name, detail, priceInfo);
     identity.append(image, info);
     productCell.append(identity);
     const categoryCell = document.createElement('td');
@@ -168,6 +173,18 @@ function renderProducts() {
       grid.append(wrap);
     }
     editor.append(grid);
+    const basePriceField = document.createElement('label');
+    basePriceField.className = 'field';
+    basePriceField.textContent = 'Harga produk (Rp)';
+    const basePrice = document.createElement('input');
+    basePrice.type = 'number';
+    basePrice.min = '1';
+    basePrice.step = '1';
+    basePrice.placeholder = 'Contoh: 10000';
+    basePrice.value = product.price ? String(product.price) : '';
+    basePrice.addEventListener('input', () => { product.price = Number(basePrice.value) || null; priceInfo.textContent = product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur'; });
+    basePriceField.append(basePrice);
+    editor.append(basePriceField);
     const variantSection = document.createElement('div');
     variantSection.className = 'variants-fieldset';
     const variantHeading = document.createElement('strong');
@@ -178,12 +195,16 @@ function renderProducts() {
     addVariant.type = 'button';
     addVariant.className = 'edit-button';
     addVariant.textContent = '+ Tambah varian';
-    addVariant.addEventListener('click', () => addVariantRow(variantRows));
+    addVariant.addEventListener('click', () => { addVariantRow(variantRows); updatePriceField(basePrice, variantRows); product.price = null; });
     variantSection.append(variantHeading, variantRows, addVariant);
     editor.append(variantSection);
     product.variants = product.variants || [];
-    variantRows.addEventListener('input', () => { try { product.variants = readVariants(variantRows); } catch { /* Validated before save. */ } });
-    variantRows.addEventListener('click', () => { try { product.variants = readVariants(variantRows); } catch { product.variants = []; } });
+    updatePriceField(basePrice, variantRows);
+    variantRows.addEventListener('input', () => { try { product.variants = readVariants(variantRows); priceInfo.textContent = product.variants.length ? `${product.variants.length} varian · mulai Rp${Math.min(...product.variants.map(variant => variant.price)).toLocaleString('id-ID')}` : product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur'; } catch { priceInfo.textContent = 'Harga belum lengkap'; } });
+    variantRows.addEventListener('click', () => queueMicrotask(() => {
+      updatePriceField(basePrice, variantRows);
+      try { product.variants = readVariants(variantRows); product.price = readPrice(basePrice, product.variants); priceInfo.textContent = product.variants.length ? `${product.variants.length} varian · mulai Rp${Math.min(...product.variants.map(variant => variant.price)).toLocaleString('id-ID')}` : `Rp${product.price?.toLocaleString('id-ID')}`; } catch { product.variants = []; product.price = Number(basePrice.value) || null; priceInfo.textContent = product.price ? `Rp${product.price.toLocaleString('id-ID')}` : 'Harga belum diatur'; }
+    }));
     const imageLabel = document.createElement('div');
     imageLabel.className = 'field';
     const label = document.createElement('strong');
@@ -350,7 +371,12 @@ document.querySelector<HTMLButtonElement>('#save-products')!.addEventListener('c
       pendingUploads.delete(product);
     }
     const openEditor = document.querySelector<HTMLElement>('.editor-row .variants-fieldset > div');
-    if (openEditor && openProduct >= 0) products[openProduct].variants = readVariants(openEditor);
+    if (openEditor && openProduct >= 0) {
+      const product = products[openProduct];
+      product.variants = readVariants(openEditor);
+      product.price = readPrice(document.querySelector<HTMLInputElement>('.editor-row .field input[type=number]')!, product.variants);
+    }
+    for (const product of products) if (!product.variants?.length && (!Number.isSafeInteger(product.price) || !product.price || product.price <= 0)) throw new Error(`${product.name}: isi harga produk sebelum menyimpan.`);
     notice(saveNotice, 'Menyimpan perubahan…');
     const response = await fetch('/api/catalog', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` }, body: JSON.stringify({ products }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Katalog gagal disimpan.');

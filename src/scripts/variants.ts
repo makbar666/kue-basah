@@ -31,8 +31,21 @@ export function readVariants(container: HTMLElement): Variant[] {
     const [name, price] = row.querySelectorAll<HTMLInputElement>('input');
     return { name: name.value.trim(), price: Number(price.value) };
   });
-  if (!variants.length || variants.some(item => !item.name || !Number.isSafeInteger(item.price) || item.price <= 0) || new Set(variants.map(item => item.name.toLowerCase())).size !== variants.length) {
+  if (variants.some(item => !item.name || !Number.isSafeInteger(item.price) || item.price <= 0) || new Set(variants.map(item => item.name.toLowerCase())).size !== variants.length) {
     throw new Error('Isi varian dengan nama unik dan harga rupiah yang valid.');
   }
   return variants;
+}
+
+export function readPrice(input: HTMLInputElement, variants: Variant[]): number | null {
+  if (variants.length) return null;
+  const price = Number(input.value);
+  if (!Number.isSafeInteger(price) || price <= 0) throw new Error('Isi harga produk dalam rupiah.');
+  return price;
+}
+
+export function updatePriceField(input: HTMLInputElement, container: HTMLElement) {
+  const hasVariants = !!container.querySelector('.variant-row');
+  input.required = !hasVariants;
+  input.closest<HTMLElement>('.field')!.hidden = hasVariants;
 }

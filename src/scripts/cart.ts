@@ -5,7 +5,7 @@ const catalog = cards.flatMap(card => {
   const name = card.querySelector<HTMLButtonElement>('[data-add]')?.dataset.add || '';
   let variants: { name: string; price: number }[] = [];
   try { variants = JSON.parse(card.dataset.variants || '[]'); } catch {}
-  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.price })) : [{ key: name, name, variant: '', price: 0 }];
+  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.price })) : [{ key: name, name, variant: '', price: Number(card.dataset.price) || 0 }];
 });
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 const storageKey = 'om-saf-kue-cart-v1';

@@ -5,7 +5,9 @@ const sql = neon(process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL);
 const migration = await readFile(new URL('../migrations/001_products.sql', import.meta.url), 'utf8');
 for (const statement of migration.split(';').map(value => value.trim()).filter(Boolean)) await sql.query(statement, []);
 await sql.query((await readFile(new URL('../migrations/002_product_variants.sql', import.meta.url), 'utf8')).trim(), []);
+await sql.query((await readFile(new URL('../migrations/003_product_price.sql', import.meta.url), 'utf8')).trim(), []);
 await sql.query((await readFile(new URL('../migrations/002_product_variants.sql', import.meta.url), 'utf8')).trim(), []);
+await sql.query((await readFile(new URL('../migrations/003_product_price.sql', import.meta.url), 'utf8')).trim(), []);
 const { products } = JSON.parse(await readFile(new URL('../src/data/catalog.json', import.meta.url), 'utf8'));
 const existing = await sql`SELECT count(*)::int AS count FROM products`;
 if (existing[0].count === 0) {
