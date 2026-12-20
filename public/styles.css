@@ -154,3 +154,5 @@ nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-h
   .product .product-description{font-size:1rem;line-height:1.6}
   .gallery-choice{width:56px;height:56px}
 }
+
+.product-variant-summary{font-weight:700;color:#493e31;margin:0 0 12px}.product-variant-label{display:grid;gap:6px;margin:0 0 12px;font-weight:700}.product-variant-label select{width:100%;min-height:44px;padding:8px;border:1px solid #8c7d51;border-radius:3px;background:#fffaf0;font:inherit}.product-variant-label:has(select:empty){display:none}

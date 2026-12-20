@@ -1,12 +1,16 @@
+import { addVariantRow, readVariants, type Variant } from './variants';
 import { authClient } from '../lib/auth';
 import { uploadImage } from '../lib/upload-image';
 
-type Product = { name: string; detail: string; description: string; kind: string; images: string[] };
+type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[] };
 const form = document.querySelector<HTMLFormElement>('#new-product-form')!;
 const list = document.querySelector<HTMLElement>('#new-image-list')!;
 const notice = document.querySelector<HTMLElement>('#new-notice')!;
 const saveButton = document.querySelector<HTMLButtonElement>('#new-save')!;
 const imageInput = document.querySelector<HTMLInputElement>('#new-image-files')!;
+const variantsList = document.querySelector<HTMLElement>('#new-variants')!;
+document.querySelector<HTMLButtonElement>('#add-new-variant')!.addEventListener('click', () => addVariantRow(variantsList));
+addVariantRow(variantsList);
 
 imageInput.addEventListener('change', () => {
   list.replaceChildren();
@@ -48,6 +52,7 @@ form.addEventListener('submit', async event => {
       description: String(values.get('description') || '').trim(),
       kind: String(values.get('kind') || 'Manis'),
       images,
+      variants: readVariants(variantsList),
     };
     const headers = { Authorization: `Bearer ${jwt}` };
     notice.textContent = 'Memuat katalog…';

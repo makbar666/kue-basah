@@ -1,6 +1,13 @@
 type Cart = Record<string, number>;
 
-const catalog = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-add]'), button => button.dataset.add!).filter(Boolean);
+const cards = [...document.querySelectorAll<HTMLElement>('.product')];
+const catalog = cards.flatMap(card => {
+  const name = card.querySelector<HTMLButtonElement>('[data-add]')?.dataset.add || '';
+  let variants: { name: string; price: number }[] = [];
+  try { variants = JSON.parse(card.dataset.variants || '[]'); } catch {}
+  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.price })) : [{ key: name, name, variant: '', price: 0 }];
+});
+const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 const storageKey = 'om-saf-kue-cart-v1';
 const dialog = document.querySelector<HTMLDialogElement>('#cart-dialog')!;
 const trigger = document.querySelector<HTMLButtonElement>('#cart-trigger')!;
@@ -20,9 +27,9 @@ let cart: Cart = {};
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem('rasa-rumah-cart-v1') || '{}') as Record<string, unknown>;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-    for (const name of catalog) {
-      const value = saved[name];
-      if (typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 99) cart[name] = value;
+    for (const item of catalog) {
+      const value = saved[item.key];
+      if (typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 99) cart[item.key] = value;
     }
   }
 } catch {
@@ -52,13 +59,14 @@ function showCart() {
 
 function render() {
   cartItems.replaceChildren();
-  for (const name of catalog) {
+  for (const item of catalog) {
+    const name = item.key;
     const qty = cart[name];
     if (!qty) continue;
     const row = document.createElement('div');
     row.className = 'cart-item';
     const heading = document.createElement('strong');
-    heading.textContent = name;
+    heading.textContent = `${item.name}${item.variant ? ` · ${item.variant}` : ''}${item.price ? ` · ${money(item.price)} / pcs` : ''}`;
     const controls = document.createElement('div');
     controls.className = 'quantity';
     const minus = document.createElement('button');
@@ -96,14 +104,17 @@ function render() {
       { duration: 360, easing: 'ease-out' }
     );
   }
-  cartTotal.textContent = `${number} kue dipilih`;
+  const amount = catalog.reduce((sum, item) => sum + (cart[item.key] || 0) * item.price, 0);
+  cartTotal.textContent = amount ? `${number} kue · ${money(amount)}` : `${number} kue dipilih`;
   cartEmpty.hidden = number > 0;
   checkoutStart.disabled = number === 0;
   save();
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach(button => button.addEventListener('click', () => {
-  const name = button.dataset.add!;
+  const card = button.closest<HTMLElement>('.product')!;
+  const variant = card.querySelector<HTMLSelectElement>('.product-variant')?.value;
+  const name = variant ? `${button.dataset.add}::${variant}` : button.dataset.add!;
   cart[name] = Math.min(99, (cart[name] || 0) + 1);
   showCart();
   dialog.showModal();
@@ -129,12 +140,14 @@ cartItems.addEventListener('click', event => {
 checkoutStart.addEventListener('click', () => {
   if (!total()) return;
   checkoutSummary.replaceChildren();
-  for (const name of catalog) {
-    if (!cart[name]) continue;
+  for (const item of catalog) {
+    if (!cart[item.key]) continue;
     const line = document.createElement('p');
-    line.textContent = `${cart[name]} × ${name}`;
+    line.textContent = `${cart[item.key]} × ${item.name}${item.variant ? ` · ${item.variant}` : ''}${item.price ? ` = ${money(cart[item.key] * item.price)}` : ''}`;
     checkoutSummary.append(line);
   }
+  const amount = catalog.reduce((sum, item) => sum + (cart[item.key] || 0) * item.price, 0);
+  if (amount) { const line = document.createElement('strong'); line.textContent = `Total: ${money(amount)}`; checkoutSummary.append(line); }
   cartView.hidden = true;
   checkoutForm.hidden = false;
   document.querySelector<HTMLElement>('#cart-title')!.textContent = 'Checkout';
@@ -151,7 +164,8 @@ checkoutForm.addEventListener('submit', event => {
   const phone = String(fields.get('phone') || '').trim();
   const note = String(fields.get('note') || '').trim();
   if (!name || !phone) return;
-  const lines = ['Halo, saya ingin memesan kue basah:', ...catalog.filter(item => cart[item]).map(item => `- ${cart[item]} × ${item}`), '', `Nama: ${name}`, `WhatsApp: ${phone}`, ...(note ? [`Catatan: ${note}`] : []), '', 'Mohon konfirmasi harga dan ketersediaan.'];
+  const amount = catalog.reduce((sum, item) => sum + (cart[item.key] || 0) * item.price, 0);
+  const lines = ['Halo, saya ingin memesan kue basah:', ...catalog.filter(item => cart[item.key]).map(item => `- ${cart[item.key]} × ${item.name}${item.variant ? ` (${item.variant})` : ''}${item.price ? ` @ ${money(item.price)} = ${money(cart[item.key] * item.price)}` : ''}`), ...(amount ? [`Total: ${money(amount)}`] : []), '', `Nama: ${name}`, `WhatsApp: ${phone}`, ...(note ? [`Catatan: ${note}`] : []), '', 'Mohon konfirmasi harga dan ketersediaan.'];
   const message = lines.join('\n');
   if (sellerPhone) {
     window.location.href = `https://wa.me/${sellerPhone}?text=${encodeURIComponent(message)}`;

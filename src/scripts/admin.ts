@@ -1,7 +1,8 @@
+import { addVariantRow, readVariants, type Variant } from './variants';
 import { authClient } from "../lib/auth";
 import { uploadImage } from '../lib/upload-image';
 
-type Product = { name: string; detail: string; description: string; kind: string; images: string[] };
+type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; id?: number };
 const authPanel = document.querySelector<HTMLElement>("#auth-panel")!;
 const catalogPanel = document.querySelector<HTMLElement>("#catalog-panel")!;
 const form = document.querySelector<HTMLFormElement>("#auth-form")!;
@@ -13,6 +14,8 @@ let signingUp = false;
 let verifyingEmail = false;
 let products: Product[] = [];
 const pendingUploads = new Map<Product, File[]>();
+const pageSize = 10;
+let currentPage = 1;
 
 function notice(target: HTMLElement, text: string) { target.textContent = text; }
 async function token() {
@@ -59,7 +62,11 @@ function renderProducts() {
   table.className = 'product-table';
   table.innerHTML = '<thead><tr><th scope="col">Produk</th><th scope="col">Kategori</th><th scope="col">Foto</th><th scope="col"><span class="sr-only">Tindakan</span></th></tr></thead>';
   const body = document.createElement('tbody');
-  products.forEach((product, index) => {
+  const pageCount = Math.ceil(products.length / pageSize);
+  currentPage = Math.min(currentPage, pageCount);
+  const start = (currentPage - 1) * pageSize;
+  products.slice(start, start + pageSize).forEach((product, pageIndex) => {
+    const index = start + pageIndex;
     const row = document.createElement('tr');
     row.className = 'product-row';
     const productCell = document.createElement('td');
@@ -161,6 +168,22 @@ function renderProducts() {
       grid.append(wrap);
     }
     editor.append(grid);
+    const variantSection = document.createElement('div');
+    variantSection.className = 'variants-fieldset';
+    const variantHeading = document.createElement('strong');
+    variantHeading.textContent = 'Varian dan harga';
+    const variantRows = document.createElement('div');
+    (product.variants || []).forEach(variant => addVariantRow(variantRows, variant));
+    const addVariant = document.createElement('button');
+    addVariant.type = 'button';
+    addVariant.className = 'edit-button';
+    addVariant.textContent = '+ Tambah varian';
+    addVariant.addEventListener('click', () => addVariantRow(variantRows));
+    variantSection.append(variantHeading, variantRows, addVariant);
+    editor.append(variantSection);
+    product.variants = product.variants || [];
+    variantRows.addEventListener('input', () => { try { product.variants = readVariants(variantRows); } catch { /* Validated before save. */ } });
+    variantRows.addEventListener('click', () => { try { product.variants = readVariants(variantRows); } catch { product.variants = []; } });
     const imageLabel = document.createElement('div');
     imageLabel.className = 'field';
     const label = document.createElement('strong');
@@ -234,6 +257,29 @@ function renderProducts() {
   });
   table.append(body);
   productsList.append(table);
+  if (pageCount > 1) {
+    const pagination = document.createElement('nav');
+    pagination.className = 'product-pagination';
+    pagination.setAttribute('aria-label', 'Halaman produk');
+    const summary = document.createElement('span');
+    summary.textContent = `Menampilkan ${start + 1}–${Math.min(start + pageSize, products.length)} dari ${products.length} produk`;
+    const controls = document.createElement('div');
+    controls.className = 'pagination-controls';
+    const addButton = (label: string, page: number, disabled = false) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.disabled = disabled;
+      if (page === currentPage && !disabled) button.setAttribute('aria-current', 'page');
+      button.addEventListener('click', () => { currentPage = page; openProduct = -1; renderProducts(); });
+      controls.append(button);
+    };
+    addButton('←', currentPage - 1, currentPage === 1);
+    for (let page = 1; page <= pageCount; page++) addButton(String(page), page, page === currentPage);
+    addButton('→', currentPage + 1, currentPage === pageCount);
+    pagination.append(summary, controls);
+    productsList.append(pagination);
+  }
 }
 
 modeButton.addEventListener('click', () => {
@@ -303,6 +349,8 @@ document.querySelector<HTMLButtonElement>('#save-products')!.addEventListener('c
       product.images.push(...uploaded);
       pendingUploads.delete(product);
     }
+    const openEditor = document.querySelector<HTMLElement>('.editor-row .variants-fieldset > div');
+    if (openEditor && openProduct >= 0) products[openProduct].variants = readVariants(openEditor);
     notice(saveNotice, 'Menyimpan perubahan…');
     const response = await fetch('/api/catalog', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` }, body: JSON.stringify({ products }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Katalog gagal disimpan.');

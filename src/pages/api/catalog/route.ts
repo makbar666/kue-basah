@@ -38,7 +38,7 @@ export async function GET({ request }: APIContext) {
   }
 
   try {
-    const result = await sql`SELECT * FROM products ORDER BY id ASC`;
+    const result = await sql`SELECT * FROM products ORDER BY position, id`;
     return new Response(JSON.stringify({ products: result }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -98,17 +98,20 @@ export async function PUT({ request }: APIContext) {
     });
   }
 
+  if (!Array.isArray(products) || products.some(product => !product || typeof product.name !== 'string' || !product.name.trim() || !Array.isArray(product.images) || !Array.isArray(product.variants) || product.variants.some((variant: any) => !variant || typeof variant.name !== 'string' || !variant.name.trim() || !Number.isSafeInteger(variant.price) || variant.price <= 0))) {
+    return new Response(JSON.stringify({ error: 'Data produk atau varian tidak valid.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  }
   try {
-    for (const product of products) {
-      await sql`
-        UPDATE products
-        SET name = ${product.name},
-            detail = ${product.detail},
-            description = ${product.description},
-            kind = ${product.kind},
-            images = ${JSON.stringify(product.images)}
-        WHERE id = ${product.id}`;
+    const existing = await sql`SELECT id FROM products`;
+    const retained = new Set(products.map(product => String(product.id || '')));
+    for (const [position, product] of products.entries()) {
+      if (product.id) {
+        await sql`UPDATE products SET name = ${product.name}, detail = ${product.detail}, description = ${product.description}, kind = ${product.kind}, images = ${JSON.stringify(product.images)}, variants = ${JSON.stringify(product.variants)}, position = ${position} WHERE id = ${product.id}`;
+      } else {
+        await sql`INSERT INTO products (name, detail, description, kind, images, variants, position) VALUES (${product.name}, ${product.detail}, ${product.description}, ${product.kind}, ${JSON.stringify(product.images)}, ${JSON.stringify(product.variants)}, ${position})`;
+      }
     }
+    for (const row of existing) if (!retained.has(String(row.id))) await sql`DELETE FROM products WHERE id = ${row.id}`;
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
       headers: { "Content-Type": "application/json" },

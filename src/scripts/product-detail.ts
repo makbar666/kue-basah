@@ -5,6 +5,7 @@ const detailTitle = document.querySelector<HTMLElement>('#product-detail-title')
 const detailKind = document.querySelector<HTMLElement>('#product-detail-kind')!;
 const detailFlavor = document.querySelector<HTMLElement>('#product-detail-flavor')!;
 const detailDescription = document.querySelector<HTMLElement>('#product-detail-description')!;
+const detailPrice = document.querySelector<HTMLElement>('#detail-price')!;
 let currentCard: HTMLElement | null = null;
 let returnFocus: HTMLElement | null = null;
 
@@ -17,6 +18,8 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
   detailKind.textContent = card.dataset.kind || '';
   detailFlavor.textContent = card.querySelector<HTMLElement>('.product-meta p')?.textContent || '';
   detailDescription.textContent = card.querySelector<HTMLElement>('.product-description')?.textContent || '';
+  const variant = card.querySelector<HTMLSelectElement>('.product-variant');
+  detailPrice.textContent = variant?.selectedOptions[0]?.textContent || 'Harga dikonfirmasi lewat WhatsApp.';
 
   const cardChoices = card.querySelectorAll<HTMLButtonElement>('.gallery-choice');
   const selected = Array.from(cardChoices).findIndex(choice => choice.getAttribute('aria-pressed') === 'true');
