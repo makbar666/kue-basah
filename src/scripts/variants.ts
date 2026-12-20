@@ -47,5 +47,6 @@ export function readPrice(input: HTMLInputElement, variants: Variant[]): number 
 export function updatePriceField(input: HTMLInputElement, container: HTMLElement) {
   const hasVariants = !!container.querySelector('.variant-row');
   input.required = !hasVariants;
+  input.disabled = hasVariants;
   input.closest<HTMLElement>('.field')!.hidden = hasVariants;
 }
