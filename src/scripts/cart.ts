@@ -10,20 +10,22 @@ const catalog = cards.flatMap(card => {
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 
 cards.forEach(card => {
-  const select = card.querySelector<HTMLSelectElement>('.product-variant');
   const summary = card.querySelector<HTMLElement>('.product-variant-summary');
-  if (!select || !summary) return;
-  select.addEventListener('change', () => {
-    const option = select.selectedOptions[0];
-    if (!option) return;
-    const regular = Number(option.dataset.price);
-    const discount = Number(option.dataset.discountPrice);
-    summary.replaceChildren();
-    if (discount) { const old = document.createElement('del'); old.textContent = money(regular); summary.append(old); }
+  if (!summary) return;
+  card.querySelectorAll<HTMLInputElement>('.product-variant-choice input').forEach(choice => choice.addEventListener('change', () => {
+    if (!choice.checked) return;
+    const regular = Number(choice.dataset.price);
+    const discount = Number(choice.dataset.discountPrice);
+    summary.querySelector('del')?.remove();
+    if (discount) {
+      const old = document.createElement('del');
+      old.textContent = money(regular);
+      summary.querySelector('strong')?.before(old);
+    }
     const current = document.createElement('strong');
     current.textContent = money(discount || regular);
-    summary.append(current);
-  });
+    summary.querySelector('strong')?.replaceWith(current);
+  }));
 });
 const storageKey = 'om-saf-kue-cart-v1';
 const dialog = document.querySelector<HTMLDialogElement>('#cart-dialog')!;
@@ -83,7 +85,8 @@ function render() {
     const row = document.createElement('div');
     row.className = 'cart-item';
     const heading = document.createElement('strong');
-    heading.textContent = `${item.name}${item.variant ? ` · ${item.variant}` : ''}`;
+    const variants = catalog.filter(choice => choice.name === item.name && choice.variant);
+    heading.textContent = variants.length > 1 ? item.name : `${item.name}${item.variant ? ` · ${item.variant}` : ''}`;
     const price = document.createElement('span');
     price.className = 'cart-item-price';
     if (item.regularPrice > item.price) {
@@ -120,7 +123,36 @@ function render() {
     remove.dataset.remove = name;
     controls.append(minus, amount, plus, remove);
     const title = document.createElement('div');
-    title.append(heading, price);
+    title.append(heading);
+    if (variants.length > 1) {
+      const variantLabel = document.createElement('label');
+      variantLabel.className = 'cart-variant-label';
+      variantLabel.textContent = 'Varian';
+      const variantSelect = document.createElement('select');
+      variantSelect.setAttribute('aria-label', `Ganti varian ${item.name}`);
+      for (const choice of variants) {
+        const option = document.createElement('option');
+        option.value = choice.key;
+        option.textContent = choice.variant;
+        variantSelect.append(option);
+      }
+      variantSelect.value = item.key;
+      variantSelect.addEventListener('change', () => {
+        const nextKey = variantSelect.value;
+        if (nextKey === item.key) return;
+        if ((cart[nextKey] || 0) + qty > 99) {
+          variantSelect.value = item.key;
+          alert('Maksimal 99 kue untuk satu varian.');
+          return;
+        }
+        cart[nextKey] = (cart[nextKey] || 0) + qty;
+        delete cart[item.key];
+        render();
+      });
+      variantLabel.append(variantSelect);
+      title.append(variantLabel);
+    }
+    title.append(price);
     row.append(title, controls);
     cartItems.append(row);
   }
@@ -142,7 +174,7 @@ function render() {
 
 document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach(button => button.addEventListener('click', () => {
   const card = button.closest<HTMLElement>('.product')!;
-  const variant = card.querySelector<HTMLSelectElement>('.product-variant')?.value;
+  const variant = card.querySelector<HTMLInputElement>('.product-variant-choice input:checked')?.value;
   const name = variant ? `${button.dataset.add}::${variant}` : button.dataset.add!;
   cart[name] = Math.min(99, (cart[name] || 0) + 1);
   showCart();

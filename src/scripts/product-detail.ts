@@ -6,6 +6,7 @@ const detailKind = document.querySelector<HTMLElement>('#product-detail-kind')!;
 const detailFlavor = document.querySelector<HTMLElement>('#product-detail-flavor')!;
 const detailDescription = document.querySelector<HTMLElement>('#product-detail-description')!;
 const detailPrice = document.querySelector<HTMLElement>('#detail-price')!;
+const detailVariants = document.querySelector<HTMLFieldSetElement>('#product-detail-variants')!;
 let currentCard: HTMLElement | null = null;
 let returnFocus: HTMLElement | null = null;
 
@@ -18,10 +19,32 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
   detailKind.textContent = card.dataset.kind || '';
   detailFlavor.textContent = card.querySelector<HTMLElement>('.product-meta p')?.textContent || '';
   detailDescription.textContent = card.querySelector<HTMLElement>('.product-description')?.textContent || '';
-  const variant = card.querySelector<HTMLSelectElement>('.product-variant');
   detailPrice.replaceChildren(...Array.from(card.querySelector<HTMLElement>('.product-variant-summary')?.childNodes || [], node => node.cloneNode(true)));
   if (!detailPrice.textContent) detailPrice.textContent = 'Harga belum diatur';
   document.querySelector<HTMLButtonElement>('#product-detail-add')!.disabled = !!card.querySelector<HTMLButtonElement>('[data-add]')?.disabled;
+  detailVariants.replaceChildren(document.createElement('legend'));
+  detailVariants.querySelector('legend')!.textContent = 'Pilih varian';
+  const choices = card.querySelectorAll<HTMLLabelElement>('.product-variant-choice');
+  detailVariants.hidden = choices.length === 0;
+  if (choices.length) {
+    const group = document.createElement('div');
+    group.className = 'variant-choices';
+    choices.forEach(choice => {
+      const clone = choice.cloneNode(true) as HTMLLabelElement;
+      const input = clone.querySelector('input')!;
+      input.name = 'detail-variant';
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        const original = Array.from(card.querySelectorAll<HTMLInputElement>('.product-variant-choice input')).find(item => item.value === input.value);
+        if (!original) return;
+        original.checked = true;
+        original.dispatchEvent(new Event('change', { bubbles: true }));
+        detailPrice.replaceChildren(...Array.from(card.querySelector<HTMLElement>('.product-variant-summary')!.childNodes, node => node.cloneNode(true)));
+      });
+      group.append(clone);
+    });
+    detailVariants.append(group);
+  }
 
   const cardChoices = card.querySelectorAll<HTMLButtonElement>('.gallery-choice');
   const selected = Array.from(cardChoices).findIndex(choice => choice.getAttribute('aria-pressed') === 'true');
@@ -53,11 +76,7 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
 document.querySelectorAll<HTMLElement>('.product').forEach(card => {
   card.addEventListener('click', event => {
     const target = event.target as HTMLElement;
-    const control = target.closest('button, a');
-    if (control && !control.hasAttribute('data-detail-open')) return;
-    const trigger = control instanceof HTMLElement
-      ? control
-      : card.querySelector<HTMLElement>('[data-detail-open]');
+    const trigger = target.closest<HTMLElement>('[data-detail-open]');
     if (trigger) openProduct(card, trigger);
   });
 });
