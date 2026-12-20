@@ -240,6 +240,7 @@ nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-h
 .catalog-pagination button:hover:not(:disabled){background:#fff0b8}
 .catalog-pagination button:disabled{opacity:.45;cursor:default}
 .product .product-min-order{margin:0 0 12px;color:#842923;font-size:.82rem;font-weight:700}
+.product .product-request-min{margin:0 0 12px;color:#574c3e;font-size:.82rem;font-weight:700}
 .detail-min-order{margin:12px 0;color:#842923;font-size:.9rem;font-weight:700}
 .detail-min-order[hidden]{display:none}
 .cart-minimum-notice{margin:16px 0 0;padding:12px 14px;border:1px solid #c88e83;border-radius:3px;background:#fff1eb;color:#842923;font-size:.9rem;line-height:1.5}

@@ -25,7 +25,8 @@ const productId = Astro.params.id;
           <label class="field">Rasa / bahan singkat<input name="detail" required maxlength="180" autocomplete="off" /></label>
           <label class="field field-description">Deskripsi<textarea name="description" required maxlength="1000" rows="4"></textarea></label>
           <label class="field">Kategori<select name="kind" required><option value="">Memuat kategori…</option></select></label>
-          <label class="field">Jumlah minimum pesan<input name="minOrderQuantity" type="number" min="1" max="99" step="1" value="1" required /><span class="help">Isi 1 untuk pesanan satuan. Setelah minimum tercapai, pembeli dapat menulis request khusus di keranjang.</span></label>
+          <label class="field">Jumlah minimum pesan<input name="minOrderQuantity" type="number" min="1" max="99" step="1" value="1" required /><span class="help">Isi 1 jika produk bisa dipesan satuan.</span></label>
+          <label class="field">Minimal jumlah untuk request<input name="requestMinQuantity" type="number" min="1" max="99" step="1" placeholder="Kosongkan jika tidak ada request" /><span class="help">Contoh: isi 3 agar kolom request muncul mulai 3 item.</span></label>
         </div>
         <label class="field" id="new-base-price-field">Harga produk (Rp)<input id="new-base-price" type="number" min="1" step="1" placeholder="Contoh: 10000" required /></label>
         <label class="field" id="new-discount-field">Harga diskon (Rp, opsional)<input id="new-discount-price" type="number" min="1" step="1" placeholder="Kosongkan jika tidak diskon" /></label>

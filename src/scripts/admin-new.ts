@@ -5,7 +5,7 @@ import { uploadImage } from '../lib/upload-image';
 import { MAX_PRODUCT_IMAGES } from '../lib/catalog-limits';
 installFetchLoading();
 
-type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; discountPrice: number | null; minOrderQuantity: number };
+type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; discountPrice: number | null; minOrderQuantity: number; requestMinQuantity: number | null };
 const form = document.querySelector<HTMLFormElement>('#new-product-form')!;
 const productId = form.dataset.productId;
 const list = document.querySelector<HTMLElement>('#new-image-list')!;
@@ -109,6 +109,7 @@ async function loadProduct() {
       input.value = product[field];
     }
     (form.elements.namedItem('minOrderQuantity') as HTMLInputElement).value = String(product.minOrderQuantity || 1);
+    (form.elements.namedItem('requestMinQuantity') as HTMLInputElement).value = product.requestMinQuantity ? String(product.requestMinQuantity) : '';
     images = product.images || [];
     basePrice.value = product.price ? String(product.price) : '';
     discountPrice.value = product.discountPrice ? String(product.discountPrice) : '';
@@ -150,6 +151,7 @@ form.addEventListener('submit', async event => {
       price,
       discountPrice: discount,
       minOrderQuantity: Number(values.get('minOrderQuantity')),
+      requestMinQuantity: values.get('requestMinQuantity') ? Number(values.get('requestMinQuantity')) : null,
     };
     notice.textContent = productId ? 'Menyimpan perubahan…' : 'Menyimpan produk…';
     const response = await fetch(productId ? `/api/catalog/${productId}` : '/api/catalog/', {

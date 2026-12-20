@@ -2,7 +2,7 @@ import { installFetchLoading } from './fetch-loading';
 import { authClient } from '../lib/auth';
 installFetchLoading();
 
-type Product = { id: number; name: string; detail: string; kind: string; images: string[]; price: number | null; discountPrice?: number | null; minOrderQuantity?: number; variants: { name: string; price: number; discountPrice?: number | null }[] };
+type Product = { id: number; name: string; detail: string; kind: string; images: string[]; price: number | null; discountPrice?: number | null; minOrderQuantity?: number; requestMinQuantity?: number | null; variants: { name: string; price: number; discountPrice?: number | null }[] };
 const authPanel = document.querySelector<HTMLElement>('#auth-panel')!;
 const catalogPanel = document.querySelector<HTMLElement>('#catalog-panel')!;
 const form = document.querySelector<HTMLFormElement>('#auth-form')!;
@@ -83,6 +83,7 @@ function renderProducts() {
     const variants = product.variants || [];
     price.textContent = variants.length ? `${variants.length} varian · mulai ${money(Math.min(...variants.map(item => item.discountPrice || item.price)))}` : product.price ? money(product.discountPrice || product.price) : 'Harga belum diatur';
     if ((product.minOrderQuantity || 1) > 1) price.textContent += ` · min. ${product.minOrderQuantity} item`;
+    if (product.requestMinQuantity) price.textContent += ` · request mulai ${product.requestMinQuantity} item`;
     info.append(name, detail, price);
     identity.append(image, info);
     productCell.append(identity);

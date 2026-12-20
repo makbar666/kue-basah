@@ -6,7 +6,8 @@ const catalog = cards.flatMap(card => {
   let variants: { name: string; price: number; discountPrice?: number | null }[] = [];
   try { variants = JSON.parse(card.dataset.variants || '[]'); } catch {}
   const minOrder = Math.max(1, Number(card.dataset.minOrder) || 1);
-  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.discountPrice || variant.price, regularPrice: variant.price, minOrder })) : [{ key: name, name, variant: '', price: Number(card.dataset.discountPrice) || Number(card.dataset.price) || 0, regularPrice: Number(card.dataset.price) || 0, minOrder }];
+  const requestMin = Number(card.dataset.requestMin) || 0;
+  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.discountPrice || variant.price, regularPrice: variant.price, minOrder, requestMin })) : [{ key: name, name, variant: '', price: Number(card.dataset.discountPrice) || Number(card.dataset.price) || 0, regularPrice: Number(card.dataset.price) || 0, minOrder, requestMin }];
 });
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 
@@ -105,6 +106,9 @@ function showCart() {
 
 function render() {
   cartItems.replaceChildren();
+  for (const item of catalog) {
+    if (requests[item.name] && (!item.requestMin || productQuantity(item.name) < item.requestMin)) delete requests[item.name];
+  }
   const requestShown = new Set<string>();
   for (const item of catalog) {
     const name = item.key;
@@ -181,7 +185,7 @@ function render() {
       title.append(variantLabel);
     }
     title.append(price);
-    if (item.minOrder > 1 && productQuantity(item.name) >= item.minOrder && !requestShown.has(item.name)) {
+    if (item.requestMin > 0 && productQuantity(item.name) >= item.requestMin && !requestShown.has(item.name)) {
       const requestLabel = document.createElement('label');
       requestLabel.className = 'cart-request-label';
       requestLabel.textContent = 'Request khusus (opsional)';
