@@ -28,6 +28,7 @@ async function showCatalog() {
     return;
   }
   try {
+    notice(authNotice, 'Memuat katalog…');
     const response = await fetch("/api/catalog?admin=1", { headers: { Authorization: `Bearer ${jwt}` } });
     const data = await response.json();
     if (!response.ok) {
@@ -38,6 +39,7 @@ async function showCatalog() {
     authPanel.hidden = true;
     catalogPanel.hidden = false;
     renderProducts();
+    notice(authNotice, '');
   } catch (error) {
     notice(authNotice, error instanceof Error ? error.message : "Katalog gagal dimuat.");
   }

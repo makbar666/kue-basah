@@ -50,9 +50,11 @@ form.addEventListener('submit', async event => {
       images,
     };
     const headers = { Authorization: `Bearer ${jwt}` };
+    notice.textContent = 'Memuat katalog…';
     const current = await fetch('/api/catalog?admin=1', { headers });
     const catalog = await current.json();
     if (!current.ok) throw new Error(catalog.error || 'Katalog gagal dimuat.');
+    notice.textContent = 'Menyimpan produk…';
     const response = await fetch('/api/catalog', { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ products: [...catalog.products, product] }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Produk gagal disimpan.');
@@ -63,9 +65,10 @@ form.addEventListener('submit', async event => {
   }
 });
 
+notice.textContent = 'Memeriksa sesi…';
 authClient.getSession().then(result => {
   if (!result.data?.session?.token) {
     notice.textContent = 'Masuk sebagai pemilik melalui halaman admin sebelum menambah produk.';
     form.hidden = true;
-  }
+  } else notice.textContent = '';
 }).catch(() => { notice.textContent = 'Sesi tidak dapat diperiksa. Coba muat ulang halaman.'; form.hidden = true; });
