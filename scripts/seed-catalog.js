@@ -7,6 +7,7 @@ for (const statement of migration.split(';').map(value => value.trim()).filter(B
 await sql.query((await readFile(new URL('../migrations/002_product_variants.sql', import.meta.url), 'utf8')).trim(), []);
 await sql.query((await readFile(new URL('../migrations/003_product_price.sql', import.meta.url), 'utf8')).trim(), []);
 await sql.query((await readFile(new URL('../migrations/004_discount_price.sql', import.meta.url), 'utf8')).trim(), []);
+await sql.query((await readFile(new URL('../migrations/005_product_images.sql', import.meta.url), 'utf8')).trim(), []);
 await sql.query((await readFile(new URL('../migrations/002_product_variants.sql', import.meta.url), 'utf8')).trim(), []);
 await sql.query((await readFile(new URL('../migrations/003_product_price.sql', import.meta.url), 'utf8')).trim(), []);
 await sql.query((await readFile(new URL('../migrations/004_discount_price.sql', import.meta.url), 'utf8')).trim(), []);

@@ -6,6 +6,7 @@ installFetchLoading();
 
 type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; discountPrice: number | null };
 const form = document.querySelector<HTMLFormElement>('#new-product-form')!;
+const productId = form.dataset.productId;
 const list = document.querySelector<HTMLElement>('#new-image-list')!;
 const notice = document.querySelector<HTMLElement>('#new-notice')!;
 const saveButton = document.querySelector<HTMLButtonElement>('#new-save')!;
@@ -13,15 +14,32 @@ const imageInput = document.querySelector<HTMLInputElement>('#new-image-files')!
 const variantsList = document.querySelector<HTMLElement>('#new-variants')!;
 const basePrice = document.querySelector<HTMLInputElement>('#new-base-price')!;
 const discountPrice = document.querySelector<HTMLInputElement>('#new-discount-price')!;
-document.querySelector<HTMLButtonElement>('#add-new-variant')!.addEventListener('click', () => { addVariantRow(variantsList); updatePriceField(basePrice, variantsList, discountPrice); });
-variantsList.addEventListener('click', () => queueMicrotask(() => updatePriceField(basePrice, variantsList, discountPrice)));
-updatePriceField(basePrice, variantsList, discountPrice);
+let images: string[] = [];
 
-imageInput.addEventListener('change', () => {
+function renderPhotos() {
   list.replaceChildren();
-  [...(imageInput.files || [])].forEach(file => {
+  images.forEach((url, index) => {
     const item = document.createElement('div');
     item.className = 'upload-preview-item';
+    const image = document.createElement('img');
+    image.src = url;
+    image.alt = '';
+    image.width = 64;
+    image.height = 64;
+    const label = document.createElement('span');
+    label.textContent = `Foto ${index + 1}`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove-image';
+    remove.textContent = 'Hapus';
+    remove.setAttribute('aria-label', `Hapus foto ${index + 1}`);
+    remove.addEventListener('click', () => { images.splice(index, 1); renderPhotos(); });
+    item.append(image, label, remove);
+    list.append(item);
+  });
+  [...(imageInput.files || [])].forEach(file => {
+    const item = document.createElement('div');
+    item.className = 'upload-preview-item pending-photo';
     const image = document.createElement('img');
     image.src = URL.createObjectURL(file);
     image.alt = '';
@@ -29,48 +47,88 @@ imageInput.addEventListener('change', () => {
     image.height = 64;
     image.addEventListener('load', () => URL.revokeObjectURL(image.src), { once: true });
     const label = document.createElement('span');
-    label.textContent = file.name;
+    label.textContent = `${file.name} · belum disimpan`;
     item.append(image, label);
     list.append(item);
   });
+}
+
+imageInput.required = !productId;
+imageInput.addEventListener('change', renderPhotos);
+document.querySelector<HTMLButtonElement>('#add-new-variant')!.addEventListener('click', () => {
+  addVariantRow(variantsList);
+  updatePriceField(basePrice, variantsList, discountPrice);
 });
+variantsList.addEventListener('click', () => queueMicrotask(() => updatePriceField(basePrice, variantsList, discountPrice)));
+updatePriceField(basePrice, variantsList, discountPrice);
+
+async function getToken() {
+  const jwt = await authClient.getJWTToken();
+  if (!jwt) throw new Error('Sesi habis. Silakan masuk kembali melalui halaman admin.');
+  return jwt;
+}
+
+async function loadProduct() {
+  notice.textContent = 'Memeriksa sesi…';
+  try {
+    const jwt = await getToken();
+    if (!productId) { notice.textContent = ''; return; }
+    notice.textContent = 'Memuat produk…';
+    const response = await fetch(`/api/catalog/${productId}`, { headers: { Authorization: `Bearer ${jwt}` } });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Produk gagal dimuat.');
+    const product = result.product as Product;
+    for (const field of ['name', 'detail', 'description', 'kind'] as const) {
+      const input = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      input.value = product[field];
+    }
+    images = product.images || [];
+    basePrice.value = product.price ? String(product.price) : '';
+    discountPrice.value = product.discountPrice ? String(product.discountPrice) : '';
+    variantsList.replaceChildren();
+    (product.variants || []).forEach(variant => addVariantRow(variantsList, variant));
+    updatePriceField(basePrice, variantsList, discountPrice);
+    renderPhotos();
+    notice.textContent = '';
+  } catch (error) {
+    notice.textContent = error instanceof Error ? error.message : 'Produk gagal dimuat.';
+    form.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach(control => control.disabled = true);
+  }
+}
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
   saveButton.disabled = true;
-  notice.textContent = 'Menyimpan produk…';
   try {
-    const session = await authClient.getSession();
-    const jwt = session.data?.session?.token;
-    if (session.error || !jwt) throw new Error('Sesi habis. Silakan masuk kembali melalui halaman admin.');
-    const values = new FormData(form);
-    const files = [...(imageInput.files || [])];
-    if (!files.length || files.length > 12) throw new Error('Pilih 1 sampai 12 foto produk.');
     const variants = readVariants(variantsList);
     const price = readPrice(basePrice, variants);
     const discount = variants.length ? null : readDiscount(discountPrice, price!);
-    const images: string[] = [];
-    for (const file of files) {
-      notice.textContent = `Mengunggah foto ${images.length + 1} dari ${files.length}…`;
-      images.push(await uploadImage(file, jwt));
+    const files = [...(imageInput.files || [])];
+    if (!images.length && !files.length) throw new Error('Pilih minimal satu foto produk.');
+    if (images.length + files.length > 12) throw new Error('Maksimal 12 foto produk.');
+    const jwt = await getToken();
+    const uploaded = [...images];
+    for (const [index, file] of files.entries()) {
+      notice.textContent = `Mengunggah foto ${index + 1} dari ${files.length}…`;
+      uploaded.push(await uploadImage(file, jwt));
     }
+    const values = new FormData(form);
     const product: Product = {
       name: String(values.get('name') || '').trim(),
       detail: String(values.get('detail') || '').trim(),
       description: String(values.get('description') || '').trim(),
       kind: String(values.get('kind') || 'Manis'),
-      images,
+      images: uploaded,
       variants,
       price,
       discountPrice: discount,
     };
-    const headers = { Authorization: `Bearer ${jwt}` };
-    notice.textContent = 'Memuat katalog…';
-    const current = await fetch('/api/catalog?admin=1', { headers });
-    const catalog = await current.json();
-    if (!current.ok) throw new Error(catalog.error || 'Katalog gagal dimuat.');
-    notice.textContent = 'Menyimpan produk…';
-    const response = await fetch('/api/catalog', { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ products: [...catalog.products, product] }) });
+    notice.textContent = productId ? 'Menyimpan perubahan…' : 'Menyimpan produk…';
+    const response = await fetch(productId ? `/api/catalog/${productId}` : '/api/catalog/', {
+      method: productId ? 'PATCH' : 'POST',
+      headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(product),
+    });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Produk gagal disimpan.');
     window.location.assign('/admin/');
@@ -80,10 +138,4 @@ form.addEventListener('submit', async event => {
   }
 });
 
-notice.textContent = 'Memeriksa sesi…';
-authClient.getSession().then(result => {
-  if (!result.data?.session?.token) {
-    notice.textContent = 'Masuk sebagai pemilik melalui halaman admin sebelum menambah produk.';
-    form.hidden = true;
-  } else notice.textContent = '';
-}).catch(() => { notice.textContent = 'Sesi tidak dapat diperiksa. Coba muat ulang halaman.'; form.hidden = true; });
+loadProduct();

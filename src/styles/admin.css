@@ -9,3 +9,5 @@
 .fetch-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(25,25,25,.48)}.fetch-overlay[hidden]{display:none}.fetch-modal{display:grid;justify-items:center;gap:12px;width:min(320px,100%);padding:30px 24px;border-radius:8px;background:#fffdf7;box-shadow:0 18px 50px rgba(0,0,0,.22);text-align:center}.fetch-message{color:#5f5547}.fetch-spinner{width:36px;height:36px;border:4px solid #e8dca8;border-top-color:#842923;border-radius:50%;animation:fetch-spin .8s linear infinite}@keyframes fetch-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.fetch-spinner{animation-duration:2s}}
 .field[hidden]{display:none}
 .variant-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto}@media(max-width:680px){.variant-row{grid-template-columns:1fr auto}.variant-row input:nth-child(2){grid-column:1;grid-row:2}.variant-row input:nth-child(3){grid-column:1;grid-row:3}.variant-row .remove-image{grid-column:2;grid-row:1/4}}
+
+.row-action a.edit-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;vertical-align:middle}

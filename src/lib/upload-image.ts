@@ -9,7 +9,7 @@ export async function uploadImage(file: File, token: string): Promise<string> {
     reader.onerror = () => reject(new Error('Foto gagal dibaca.'));
     reader.readAsDataURL(file);
   });
-  const response = await fetch('/api/image', {
+  const response = await fetch('/api/image/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ mimeType: file.type, data: dataUrl.split(',')[1] }),

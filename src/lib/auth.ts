@@ -1,6 +1,6 @@
 import { createAuthClient } from "@neon/auth";
 import { BetterAuthVanillaAdapter } from "@neon/auth/vanilla";
-import { jwtVerify } from "jose";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 export const authClient = createAuthClient(import.meta.env.PUBLIC_NEON_AUTH_BASE_URL, {
   adapter: BetterAuthVanillaAdapter({ fetchOptions: { credentials: "include" } }),
@@ -15,14 +15,7 @@ export async function verifyJwtToken(token: string) {
       return null;
     }
     
-    const response = await fetch(jwksUrl);
-    if (!response.ok) {
-      console.error("Failed to fetch JWKS:", response.statusText);
-      return null;
-    }
-    
-    const jwks = await response.json();
-    
+    const jwks = createRemoteJWKSet(new URL(jwksUrl));
     const { payload } = await jwtVerify(token, jwks);
     return payload;
   } catch (error) {

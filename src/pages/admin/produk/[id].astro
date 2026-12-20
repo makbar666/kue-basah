@@ -1,0 +1,40 @@
+---
+import '../../../styles/admin.css';
+const productId = Astro.params.id;
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Edit produk | Om Saf Kue</title>
+  <link rel="icon" type="image/png" href="/om-saf-kue-logo.png" />
+</head>
+<body>
+  <main class="admin-shell new-product-shell">
+    <header><a href="/" class="admin-brand"><img src="/om-saf-kue-logo.png" alt="" width="42" height="42" /> Om Saf Kue</a><span>Pengelola katalog</span></header>
+    <nav class="back-nav" aria-label="Navigasi admin"><a href="/admin/">← Kembali ke katalog</a></nav>
+    <section class="new-product-panel">
+      <p class="eyebrow">Edit produk</p>
+      <h1>Edit produk katalog.</h1>
+      <p class="help">Ubah detail produk dan simpan agar perubahan tampil di katalog.</p>
+      <form id="new-product-form" data-product-id={productId}>
+        <div class="editor-grid">
+          <label class="field">Nama kue<input name="name" required maxlength="100" autocomplete="off" /></label>
+          <label class="field">Rasa / bahan singkat<input name="detail" required maxlength="180" autocomplete="off" /></label>
+          <label class="field field-description">Deskripsi<textarea name="description" required maxlength="1000" rows="4"></textarea></label>
+          <label class="field">Kategori<select name="kind"><option value="Manis">Manis</option><option value="Gurih">Gurih</option></select></label>
+        </div>
+        <label class="field" id="new-base-price-field">Harga produk (Rp)<input id="new-base-price" type="number" min="1" step="1" placeholder="Contoh: 10000" required /></label>
+        <label class="field" id="new-discount-field">Harga diskon (Rp, opsional)<input id="new-discount-price" type="number" min="1" step="1" placeholder="Kosongkan jika tidak diskon" /></label>
+        <fieldset class="variants-fieldset"><legend>Varian (opsional)</legend><p class="help">Tambahkan varian jika harga berbeda menurut ukuran atau pilihan.</p><div id="new-variants"></div><button class="edit-button" id="add-new-variant" type="button">+ Tambah varian</button></fieldset>
+        <fieldset class="photo-fieldset"><legend>Foto produk</legend><p class="help">Pilih foto JPG, PNG, atau WebP. Maksimal 2 MB per foto; foto pertama menjadi gambar utama.</p><input id="new-image-files" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto produk" multiple /><div id="new-image-list" class="upload-preview" aria-live="polite"></div></fieldset>
+        <div class="new-form-actions"><a class="text-button cancel-link" href="/admin/">Batal</a><button class="button" id="new-save" type="submit">Simpan perubahan</button></div>
+        <p class="notice" id="new-notice" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <script src="../../../scripts/admin-new.ts"></script>
+</body>
+</html>
