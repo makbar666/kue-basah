@@ -18,7 +18,9 @@ const pageSize = 10;
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 function notice(target: HTMLElement, value: string) { target.textContent = value; }
 async function token() {
-  return authClient.getJWTToken();
+  const result = await authClient.token();
+  if (result.error) throw result.error;
+  return result.data?.token || null;
 }
 
 async function showCatalog() {
