@@ -73,6 +73,7 @@ async function getToken() {
 async function loadProduct() {
   notice.textContent = 'Memeriksa sesi…';
   try {
+    if (productId && !/^[1-9]\d*$/.test(productId)) throw new Error('Alamat produk tidak valid. Kembali ke katalog dan pilih Edit lagi.');
     const jwt = await getToken();
     if (!productId) { notice.textContent = ''; return; }
     notice.textContent = 'Memuat produk…';

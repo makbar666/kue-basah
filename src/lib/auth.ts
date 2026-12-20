@@ -9,14 +9,16 @@ export const authClient = createAuthClient(import.meta.env.PUBLIC_NEON_AUTH_BASE
 // Verify JWT token for server-side use
 export async function verifyJwtToken(token: string) {
   try {
-    const jwksUrl = import.meta.env.NEON_AUTH_JWKS_URL;
+    const authUrl = import.meta.env.NEON_AUTH_BASE_URL || import.meta.env.PUBLIC_NEON_AUTH_BASE_URL;
+    const jwksUrl = import.meta.env.NEON_AUTH_JWKS_URL || (authUrl && `${authUrl}/.well-known/jwks.json`);
     if (!jwksUrl) {
       console.error("NEON_AUTH_JWKS_URL not configured");
       return null;
     }
     
     const jwks = createRemoteJWKSet(new URL(jwksUrl));
-    const { payload } = await jwtVerify(token, jwks);
+    const origin = authUrl ? new URL(authUrl).origin : undefined;
+    const { payload } = await jwtVerify(token, jwks, origin ? { issuer: origin, audience: origin } : {});
     return payload;
   } catch (error) {
     console.error("JWT verification error:", error);

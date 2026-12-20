@@ -9,6 +9,25 @@ const signatures: Record<string, number[]> = {
   'image/webp': [0x52, 0x49, 0x46, 0x46],
 };
 
+export async function GET({ request }: APIContext) {
+  const id = new URL(request.url).searchParams.get('id') || '';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: 'Foto tidak ditemukan.' }, 404);
+  try {
+    const rows = await sql`SELECT mime_type, data_base64 FROM product_images WHERE id = ${id}::uuid`;
+    if (!rows.length) return json({ error: 'Foto tidak ditemukan.' }, 404);
+    return new Response(Buffer.from(rows[0].data_base64, 'base64'), {
+      headers: {
+        'Content-Type': rows[0].mime_type,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  } catch (error) {
+    console.error('Error loading legacy image:', error);
+    return json({ error: 'Foto gagal dimuat.' }, 500);
+  }
+}
+
 export async function POST({ request }: APIContext) {
   const denied = await authorize(request);
   if (denied) return denied;

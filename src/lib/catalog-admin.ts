@@ -23,7 +23,7 @@ export async function authorize(request: Request): Promise<Response | null> {
   if (!payload) return json({ error: 'Invalid or expired token' }, 401);
   const email = import.meta.env.ADMIN_EMAIL;
   if (!email) return json({ error: 'Server misconfigured' }, 500);
-  if (payload.email !== email) return json({ error: 'Admin access required' }, 403);
+  if (payload.emailVerified !== true || String(payload.email).toLowerCase() !== email.toLowerCase()) return json({ error: 'Admin access required' }, 403);
   return null;
 }
 

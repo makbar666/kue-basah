@@ -31,6 +31,9 @@ async function showCatalog() {
     const response = await fetch('/api/catalog/', { headers: { Authorization: `Bearer ${jwt}` } });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Katalog gagal dimuat.');
+    if (!Array.isArray(data.products) || data.products.some((item: Product) => !/^[1-9]\d*$/.test(String(item?.id)))) {
+      throw new Error('Data katalog belum memuat ID produk. Coba muat ulang halaman.');
+    }
     products = data.products;
     authPanel.hidden = true;
     catalogPanel.hidden = false;
