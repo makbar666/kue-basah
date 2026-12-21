@@ -2,7 +2,6 @@ import { addVariantRow, readVariants, readPrice, readDiscount, updatePriceField,
 import { installFetchLoading } from './fetch-loading';
 import { authClient } from '../lib/auth';
 import { uploadImage } from '../lib/upload-image';
-import { MAX_PRODUCT_IMAGES } from '../lib/catalog-limits';
 installFetchLoading();
 
 type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; discountPrice: number | null; minOrderQuantity: number; requestMinQuantity: number | null };
@@ -56,17 +55,7 @@ function renderPhotos() {
 }
 
 imageInput.required = !productId;
-imageInput.addEventListener('change', () => {
-  if (images.length + (imageInput.files?.length || 0) > MAX_PRODUCT_IMAGES) {
-    const message = `Maksimal ${MAX_PRODUCT_IMAGES} foto produk. Saat ini sudah ada ${images.length} foto tersimpan.`;
-    imageInput.value = '';
-    notice.textContent = message;
-    window.alert(message);
-  } else if (notice.textContent?.startsWith('Maksimal 10 foto produk.')) {
-    notice.textContent = '';
-  }
-  renderPhotos();
-});
+imageInput.addEventListener('change', renderPhotos);
 document.querySelector<HTMLButtonElement>('#add-new-variant')!.addEventListener('click', () => {
   addVariantRow(variantsList);
   updatePriceField(basePrice, variantsList, discountPrice);
@@ -133,7 +122,6 @@ form.addEventListener('submit', async event => {
     const discount = variants.length ? null : readDiscount(discountPrice, price!);
     const files = [...(imageInput.files || [])];
     if (!images.length && !files.length) throw new Error('Pilih minimal satu foto produk.');
-    if (images.length + files.length > MAX_PRODUCT_IMAGES) throw new Error(`Maksimal ${MAX_PRODUCT_IMAGES} foto produk.`);
     const jwt = await getToken();
     const uploaded = [...images];
     for (const [index, file] of files.entries()) {

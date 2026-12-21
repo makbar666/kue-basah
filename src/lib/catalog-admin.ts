@@ -1,5 +1,4 @@
 import { verifyJwtToken } from './auth';
-import { MAX_PRODUCT_IMAGES } from './catalog-limits';
 
 export type Variant = { name: string; price: number; discountPrice?: number | null };
 export type ProductInput = {
@@ -35,7 +34,6 @@ export function validateProduct(value: unknown): string | null {
   const product = value as Partial<ProductInput>;
   if (product.minOrderQuantity !== undefined && (typeof product.minOrderQuantity !== 'number' || !Number.isInteger(product.minOrderQuantity) || product.minOrderQuantity < 1 || product.minOrderQuantity > 99)) return 'Jumlah minimum harus antara 1 dan 99.';
   if (product.requestMinQuantity != null && (typeof product.requestMinQuantity !== 'number' || !Number.isInteger(product.requestMinQuantity) || product.requestMinQuantity < (product.minOrderQuantity ?? 1) || product.requestMinQuantity > 99)) return 'Batas request harus sama atau lebih besar dari minimum pesanan, maksimal 99.';
-  if (Array.isArray(product.images) && product.images.length > MAX_PRODUCT_IMAGES) return `Maksimal ${MAX_PRODUCT_IMAGES} foto produk.`;
   if (typeof product.name !== 'string' || !product.name.trim() || product.name.length > 100 ||
       typeof product.detail !== 'string' || !product.detail.trim() || product.detail.length > 180 ||
       typeof product.description !== 'string' || !product.description.trim() || product.description.length > 1000 ||

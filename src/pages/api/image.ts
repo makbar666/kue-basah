@@ -34,11 +34,11 @@ export async function POST({ request }: APIContext) {
   let body: { mimeType?: string; data?: string };
   try { body = await request.json(); } catch { return json({ error: 'JSON tidak valid.' }, 400); }
   const signature = signatures[body.mimeType || ''];
-  if (!signature || typeof body.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.data) || body.data.length > 2_800_000) {
-    return json({ error: 'Pilih foto JPG, PNG, atau WebP maksimal 2 MB.' }, 400);
+  if (!signature || typeof body.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.data)) {
+    return json({ error: 'Pilih foto JPG, PNG, atau WebP.' }, 400);
   }
   const bytes = Buffer.from(body.data, 'base64');
-  if (!bytes.length || bytes.length > 2 * 1024 * 1024 || !signature.every((byte, index) => bytes[index] === byte) ||
+  if (!bytes.length || !signature.every((byte, index) => bytes[index] === byte) ||
       (body.mimeType === 'image/webp' && bytes.toString('ascii', 8, 12) !== 'WEBP')) {
     return json({ error: 'Format atau ukuran foto tidak valid.' }, 400);
   }
