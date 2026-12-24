@@ -1,19 +1,48 @@
 ---
-import catalog from '../data/catalog.json';
-import { sql } from '../lib/database';
+import {
+  SITE_NAME,
+  WHATSAPP_NUMBER,
+  buildBreadcrumbSchema,
+  buildItemListSchema,
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+  getCatalogData,
+  getSiteUrl,
+  toAbsoluteUrl,
+} from '../lib/catalog';
+
 interface Props { fullCatalog: boolean }
 const { fullCatalog } = Astro.props;
-let cakes: Array<{ name: string; detail: string; description: string; kind: string; images: string[]; variants?: { name: string; price: number; discountPrice?: number | null }[]; price?: number | null; discount_price?: number | null; min_order_quantity?: number; request_min_quantity?: number | null }> = catalog.products.filter(cake => cake.name && cake.images?.length);
-let kinds = [...new Set(cakes.map(cake => cake.kind))];
-try {
-  const rows = await sql`SELECT name, detail, description, kind, images, variants, price, discount_price, min_order_quantity, request_min_quantity FROM products ORDER BY position, name`;
-  cakes = rows;
-  const categories = await sql`SELECT name FROM categories ORDER BY position, id`;
-  kinds = categories.map(category => category.name);
-} catch {
-  // Local preview stays usable before the database is connected.
-}
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=60');
+
+const siteUrl = getSiteUrl(Astro.site);
+const { products: cakes, kinds } = await getCatalogData();
 const firstCake = cakes[0];
+
+const canonicalUrl = fullCatalog ? `${siteUrl}/produk/` : `${siteUrl}/`;
+const pageTitle = fullCatalog
+  ? `Semua Produk Kue Basah & Jajanan Pasar | ${SITE_NAME}`
+  : `${SITE_NAME} | Katalog Kue Basah, Jajanan Pasar & Snack Box`;
+const pageDescription = fullCatalog
+  ? 'Daftar lengkap kue basah dan jajanan pasar di Om Saf Kue. Cek pilihan rasa, varian, dan harga untuk camilan harian maupun snack box, lalu pesan lewat WhatsApp.'
+  : 'Katalog kue basah dan jajanan pasar Om Saf Kue. Pilih kue favorit untuk teman minum teh, acara keluarga, atau snack box, lalu kirim pesanan langsung lewat WhatsApp.';
+const ogImage = toAbsoluteUrl(firstCake?.images[0] || '/om-saf-kue-logo.png', siteUrl);
+
+const schemas = fullCatalog
+  ? [
+      buildOrganizationSchema(siteUrl),
+      buildBreadcrumbSchema([
+        { name: 'Beranda', url: `${siteUrl}/` },
+        { name: 'Semua Produk', url: `${siteUrl}/produk/` },
+      ]),
+      buildItemListSchema(cakes, siteUrl, 'Semua Produk Kue Basah & Jajanan Pasar Om Saf Kue'),
+    ]
+  : [
+      buildOrganizationSchema(siteUrl),
+      buildWebSiteSchema(siteUrl),
+      buildItemListSchema(cakes, siteUrl, 'Katalog Kue Basah Om Saf Kue'),
+    ];
 ---
 <!doctype html>
 <html lang="id">
@@ -21,43 +50,75 @@ const firstCake = cakes[0];
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f7d638" />
-  <meta name="description" content="Katalog kue basah Om Saf Kue. Lihat pilihan kue dan siapkan pesanan melalui WhatsApp." />
-  <title>{fullCatalog ? 'Semua Produk | Om Saf Kue' : 'Om Saf Kue | Katalog Kue Basah'}</title>
+  <meta name="description" content={pageDescription} />
+  <title>{pageTitle}</title>
+  <link rel="canonical" href={canonicalUrl} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={pageDescription} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={pageTitle} />
+  <meta name="twitter:description" content={pageDescription} />
+  <meta name="twitter:image" content={ogImage} />
   <link rel="icon" type="image/png" href="/om-saf-kue-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
+  {schemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))}
 </head>
 <body>
   <header class="site-header"><div class="wrap header-inner">
     <a class="brand" href="/" aria-label="Om Saf Kue, kembali ke beranda"><img src="/om-saf-kue-logo.png" width="507" height="527" alt="" />Om Saf Kue</a>
-    <nav aria-label="Navigasi utama"><a href={fullCatalog ? '/' : '#cerita'}>{fullCatalog ? 'Beranda' : 'Tentang konsep'}</a><a class="nav-cta" href="#katalog">Lihat katalog</a><button class="cart-trigger" id="cart-trigger" type="button" aria-haspopup="dialog">Keranjang <span id="cart-count">0</span></button></nav>
+    <nav aria-label="Navigasi utama"><a href={fullCatalog ? '/' : '#cerita'}>{fullCatalog ? 'Beranda' : 'Cara pesan'}</a><a class="nav-cta" href="#katalog">Lihat katalog</a><button class="cart-trigger" id="cart-trigger" type="button" aria-haspopup="dialog">Keranjang <span id="cart-count">0</span></button></nav>
   </div></header>
   <main id="atas">
     {!fullCatalog && <section class="wrap hero" aria-labelledby="hero-title">
-      <div class="hero-content"><p class="eyebrow">Katalog kue basah</p><h1 id="hero-title">Rasa kecil, <em>cerita besar.</em></h1><p class="lead">Jajanan pasar yang akrab di ingatan. Jelajahi pilihan kue basah untuk menemukan rasa yang ingin dibawa ke meja hari ini.</p><a class="button" href="#katalog">Lihat pilihan kue</a></div>
+      <div class="hero-content"><p class="eyebrow">Kue basah &amp; jajanan pasar</p><h1 id="hero-title">Kue basah akrab, <em>rasa di hati.</em></h1><p class="lead">Pilihan kue basah dan jajanan pasar untuk teman minum teh, kumpul keluarga, maupun isian snack box. Pilih rasa yang Anda suka, lalu kirim pesanan langsung lewat WhatsApp.</p><a class="button" href="#katalog">Lihat pilihan kue</a></div>
       <div class="hero-art hero-catalog" aria-label="Pilihan kue dari katalog">
-        {(cakes.length ? cakes : [{ name: 'Kue basah', kind: 'Katalog', images: ['/images/klepon.webp'] }]).map((cake, index) => <a class="hero-slide" href="#katalog" aria-label={`Lihat ${cake.name} di katalog`} aria-hidden={index !== 0 ? 'true' : undefined} tabindex={index === 0 ? undefined : -1} data-hero-slide data-active={index === 0 ? true : undefined}>
-          <img src={cake.images[0]} width="1254" height="1254" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} alt="" />
-          <span class="hero-slide-info"><small>{cake.kind}</small><strong>{cake.name}</strong><span>Lihat di katalog <span aria-hidden="true">↗</span></span></span>
+        {(cakes.length ? cakes : [{ name: 'Kue basah', slug: '', kind: 'Katalog', detail: 'Kue basah pilihan', images: ['/images/klepon.webp'] }]).map((cake, index) => <a class="hero-slide" href={cake.slug ? `/produk/${cake.slug}/` : '#katalog'} aria-label={`Lihat ${cake.name} dari Om Saf Kue`} aria-hidden={index !== 0 ? 'true' : undefined} tabindex={index === 0 ? undefined : -1} data-hero-slide data-active={index === 0 ? true : undefined}>
+          <img src={cake.images[0]} width="1254" height="1254" loading={index === 0 ? 'eager' : 'lazy'} decoding={index === 0 ? 'sync' : 'async'} fetchpriority={index === 0 ? 'high' : undefined} alt={`${cake.name}, ${cake.detail} dari Om Saf Kue`} />
+          <span class="hero-slide-info"><small>{cake.kind}</small><strong>{cake.name}</strong><span>Lihat detail kue <span aria-hidden="true">↗</span></span></span>
         </a>)}
         {cakes.length > 1 && <div class="hero-slide-controls" role="group" aria-label="Pilih kue unggulan">{cakes.map((cake, index) => <button type="button" data-hero-control={index} aria-label={`Tampilkan ${cake.name}`} aria-current={index === 0 ? 'true' : undefined}></button>)}</div>}
       </div>
     </section>}
-    {!fullCatalog && <aside class="notice" aria-label="Informasi pemesanan"><div class="wrap notice-inner"><span><strong>Pesan langsung.</strong> Pilih kue, lalu kirim rincian pesanan melalui WhatsApp.</span><span>Harga tercantum pada produk; ketersediaan dikonfirmasi lewat WhatsApp.</span></div></aside>}
+    {!fullCatalog && <aside class="notice" aria-label="Informasi pemesanan"><div class="wrap notice-inner"><span><strong>Pesan praktis lewat WhatsApp.</strong> Pilih kue dan jumlahnya di katalog, rincian pesanan langsung siap dikirim.</span><span>Harga tertera di setiap produk. Ketersediaan dikonfirmasi langsung oleh Om Saf Kue.</span></div></aside>}
     <section class:list={['wrap', 'catalog', { 'catalog-all': fullCatalog }]} id="katalog" aria-labelledby="catalog-title" data-full-catalog={fullCatalog}>
       {fullCatalog && <a class="catalog-back" href="/">← Kembali ke beranda</a>}
-      <div class="section-top"><div><p class="eyebrow">{fullCatalog ? 'Katalog lengkap' : 'Pilihan rasa'}</p><h2 id="catalog-title">{fullCatalog ? 'Semua produk.' : 'Kenalan dengan kuenya.'}</h2><p class="section-desc">Jelajahi pilihan kue basah dan pilih yang ingin Anda pesan.</p></div><div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button>{kinds.map(kind => <button type="button" data-filter={kind} aria-pressed="false">{kind}</button>)}</div></div>
+      <div class="section-top">
+        <div>
+          <p class="eyebrow">{fullCatalog ? 'Katalog lengkap Om Saf Kue' : 'Pilihan rasa'}</p>
+          {fullCatalog
+            ? <h1 id="catalog-title" class="catalog-heading-title">Semua kue basah &amp; jajanan pasar.</h1>
+            : <h2 id="catalog-title">Kue basah &amp; jajanan pasar.</h2>}
+          <p class="section-desc">{fullCatalog ? 'Lihat seluruh pilihan kue basah yang tersedia, cek varian dan harganya, lalu masukkan ke keranjang.' : 'Pilih kue favorit Anda untuk camilan harian, acara keluarga, atau kebutuhan snack box.'}</p>
+        </div>
+        <div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button>{kinds.map(kind => <button type="button" data-filter={kind} aria-pressed="false">{kind}</button>)}</div>
+      </div>
       <div class="catalog-search"><label for="catalog-search">Cari kue</label><div class="catalog-search-field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Cari nama atau jenis kue…" autocomplete="off" /></div></div>
-      <div class="products">{cakes.map((cake, cardIndex) => <article class="product" data-kind={cake.kind} data-variants={JSON.stringify(cake.variants || [])} data-price={cake.price || 0} data-discount-price={cake.discount_price || 0} data-min-order={cake.min_order_quantity || 1} data-request-min={cake.request_min_quantity || 0}>
+      <div class="products">{cakes.map((cake, cardIndex) => <article class="product" data-kind={cake.kind} data-url={`/produk/${cake.slug}/`} data-variants={JSON.stringify(cake.variants || [])} data-price={cake.price || 0} data-discount-price={cake.discount_price || 0} data-min-order={cake.min_order_quantity || 1} data-request-min={cake.request_min_quantity || 0}>
         <div class="product-gallery">
-          <button class="product-image product-open" type="button" data-detail-open aria-label={`Lihat detail ${cake.name}`}><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" alt="" /><span class="photo-detail-label" aria-hidden="true">Lihat detail</span></button>
+          <button class="product-image product-open" type="button" data-detail-open aria-label={`Lihat detail ${cake.name}`}><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" decoding="async" alt={`${cake.name}, ${cake.detail} dari Om Saf Kue`} /><span class="photo-detail-label" aria-hidden="true">Lihat detail</span></button>
           <div class="gallery-choices" role="group" aria-label={`Pilih foto ${cake.name}`}>
-            {cake.images.map((image, index) => <button class="gallery-choice" type="button" data-image={image} data-name={cake.name} data-index={index + 1} aria-label={`Lihat foto ${index + 1} ${cake.name}`} aria-pressed={index === 0}><img src={image} width="1254" height="1254" loading="lazy" alt="" /></button>)}
+            {cake.images.map((image, index) => <button class="gallery-choice" type="button" data-image={image} data-name={cake.name} data-index={index + 1} aria-label={`Lihat foto ${index + 1} ${cake.name}`} aria-pressed={index === 0}><img src={image} width="1254" height="1254" loading="lazy" decoding="async" alt="" /></button>)}
           </div>
         </div>
-        <div class="product-meta"><div><h3><button class="product-title-button" type="button" data-detail-open>{cake.name}</button></h3>{cake.detail.trim().toLowerCase() !== cake.kind.trim().toLowerCase() && <p>{cake.detail}</p>}</div><small>{cake.kind}</small></div>
+        <div class="product-meta">
+          <div>
+            {fullCatalog
+              ? <h2 class="product-title"><a class="product-title-link" href={`/produk/${cake.slug}/`}>{cake.name}</a></h2>
+              : <h3 class="product-title"><a class="product-title-link" href={`/produk/${cake.slug}/`}>{cake.name}</a></h3>}
+            {cake.detail.trim().toLowerCase() !== cake.kind.trim().toLowerCase() && <p>{cake.detail}</p>}
+          </div>
+          <small>{cake.kind}</small>
+        </div>
         <p class="product-description">{cake.description}</p>
         <div class="product-purchase">
           {(cake.min_order_quantity || 1) > 1 && <p class="product-min-order">Minimal pesan {cake.min_order_quantity} item</p>}
@@ -70,7 +131,7 @@ const firstCake = cakes[0];
       <p class="empty" id="empty" hidden={cakes.length > 0}>Belum ada kue dalam kategori ini. Pilih “Semua” untuk melihat seluruh katalog.</p>
       {!fullCatalog && <div class="catalog-more"><nav class="catalog-pagination" id="catalog-pagination" aria-label="Halaman katalog" hidden></nav><a class="button" href="/produk/">Lihat semua produk</a></div>}
     </section>
-    {!fullCatalog && <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Sederhana, akrab, dan selalu dicari.</h2><div><p>Pilih kue yang diinginkan, atur jumlahnya di keranjang, lalu kirim rincian pesanan ke WhatsApp Om Saf Kue. Harga dan ketersediaan dapat dikonfirmasi langsung di sana.</p><a href="#katalog">Kembali ke katalog</a></div></div></section>}
+    {!fullCatalog && <section class="story" id="cerita" aria-labelledby="story-title"><div class="wrap story-inner"><h2 id="story-title">Untuk teman minum teh hingga snack box acara.</h2><div><p>Mau pesan satuan untuk keluarga atau dalam jumlah banyak untuk rapat, pengajian, dan arisan? Pilih kue di katalog, atur jumlahnya di keranjang, lalu kirim daftar pesanan ke WhatsApp Om Saf Kue. Kami bantu konfirmasi ketersediaan dan detail pesanan Anda.</p><a href="#katalog">Mulai pilih kue</a></div></div></section>}
   </main>
   <button class="floating-cart" id="floating-cart" type="button" aria-label="Buka keranjang, 0 kue" aria-haspopup="dialog" aria-controls="cart-dialog">
     <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
@@ -96,30 +157,31 @@ const firstCake = cakes[0];
         <p class="detail-min-order" id="detail-min-order" hidden></p>
         <p class="detail-price" id="detail-price">Pilih varian untuk melihat harga.</p>
         <button class="button detail-add" type="button" id="product-detail-add">Masukkan ke keranjang</button>
+        <a class="detail-page-link" id="product-detail-link" href={firstCake ? `/produk/${firstCake.slug}/` : '/produk/'}>Buka halaman produk</a>
       </div>
     </div>
   </dialog>
-  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp="6281375259962">
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp={WHATSAPP_NUMBER}>
     <div class="cart-shell">
       <div class="cart-header"><div><p class="eyebrow">Pesanan Anda</p><h2 id="cart-title">Keranjang</h2></div><button class="close-button" id="cart-close" type="button" aria-label="Tutup keranjang">×</button></div>
       <div id="cart-view">
-        <p class="cart-intro">Atur jumlah kue sebelum melanjutkan. Harga mengikuti varian yang dipilih.</p>
+        <p class="cart-intro">Cek kembali pilihan dan jumlah kue Anda sebelum lanjut ke WhatsApp.</p>
         <div id="cart-items" aria-live="polite"></div>
         <p id="cart-minimum-notice" class="cart-minimum-notice" role="status" hidden></p>
-        <p class="cart-empty" id="cart-empty">Keranjang masih kosong. Pilih kue dari katalog untuk memulai.</p>
+        <p class="cart-empty" id="cart-empty">Keranjang masih kosong. Pilih kue yang Anda suka untuk mulai memesan.</p>
         <div class="cart-footer"><span id="cart-total">0 kue dipilih</span><button class="button" id="checkout-start" type="button" disabled>Lanjut checkout</button></div>
       </div>
       <form id="checkout-form" hidden>
         <button class="back-button" id="checkout-back" type="button">Kembali ke keranjang</button>
-        <p class="cart-intro">Isi kontak untuk menyiapkan pesanan. Periksa rincian dan total sebelum melanjutkan.</p>
+        <p class="cart-intro">Lengkapi nama dan nomor WhatsApp Anda agar kami mudah menghubungi kembali.</p>
         <div id="checkout-summary" class="checkout-summary"></div>
         <label for="buyer-name">Nama pemesan</label><input id="buyer-name" name="name" autocomplete="name" maxlength="80" required />
         <label for="buyer-phone">Nomor WhatsApp pemesan</label><input id="buyer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required />
-        <label for="buyer-note">Catatan pesanan (opsional)</label><textarea id="buyer-note" name="note" rows="3" maxlength="500" placeholder="Contoh: tanggal kebutuhan atau pertanyaan untuk penjual"></textarea>
-        <button class="button checkout-submit" type="submit" id="checkout-submit">Lanjut ke WhatsApp</button>
-        <p class="checkout-help" id="checkout-help">WhatsApp akan membuka rincian pesanan. Tekan kirim di sana untuk menghubungi Om Saf Kue.</p>
+        <label for="buyer-note">Catatan pesanan (opsional)</label><textarea id="buyer-note" name="note" rows="3" maxlength="500" placeholder="Contoh: tanggal acara, jam ambil, atau pertanyaan untuk penjual"></textarea>
+        <button class="button checkout-submit" type="submit" id="checkout-submit">Kirim pesanan ke WhatsApp</button>
+        <p class="checkout-help" id="checkout-help">Rincian pesanan akan terbuka di WhatsApp. Anda tinggal menekan tombol kirim untuk terhubung dengan Om Saf Kue.</p>
       </form>
-      <div id="checkout-success" hidden role="status"><h3>Rincian pesanan siap.</h3><p>Ini masih mode contoh. Pesanan belum dikirim ke penjual.</p><pre id="order-output"></pre><button class="button" id="checkout-done" type="button">Kembali ke katalog</button></div>
+      <div id="checkout-success" hidden role="status"><h3>Rincian pesanan siap.</h3><p>Pesanan belum dikirim ke penjual.</p><pre id="order-output"></pre><button class="button" id="checkout-done" type="button">Kembali ke katalog</button></div>
     </div>
   </dialog>
   <script>

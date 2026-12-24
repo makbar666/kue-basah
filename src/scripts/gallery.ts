@@ -11,7 +11,7 @@ document.querySelectorAll<HTMLElement>('.product-gallery').forEach(gallery => {
     if (!image) return;
 
     main.src = image;
-    main.alt = `Foto dummy ${choice.dataset.name}, tampilan ${choice.dataset.index}`;
+    main.alt = `Foto ${choice.dataset.name}, tampilan ${choice.dataset.index}`;
     choices.forEach(item => item.setAttribute('aria-pressed', String(item === choice)));
 
     if (!prefersLessMotion.matches) {

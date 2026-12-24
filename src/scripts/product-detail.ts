@@ -8,6 +8,7 @@ const detailDescription = document.querySelector<HTMLElement>('#product-detail-d
 const detailPrice = document.querySelector<HTMLElement>('#detail-price')!;
 const detailMinOrder = document.querySelector<HTMLElement>('#detail-min-order')!;
 const detailVariants = document.querySelector<HTMLFieldSetElement>('#product-detail-variants')!;
+const detailLink = document.querySelector<HTMLAnchorElement>('#product-detail-link');
 let currentCard: HTMLElement | null = null;
 let returnFocus: HTMLElement | null = null;
 
@@ -15,9 +16,10 @@ function openProduct(card: HTMLElement, trigger: HTMLElement) {
   currentCard = card;
   returnFocus = trigger;
 
-  const name = card.querySelector<HTMLElement>('h3')?.textContent?.trim() || '';
+  const name = card.querySelector<HTMLElement>('.product-title')?.textContent?.trim() || '';
   detailTitle.textContent = name;
   detailKind.textContent = card.dataset.kind || '';
+  if (detailLink && card.dataset.url) detailLink.href = card.dataset.url;
   detailFlavor.textContent = card.querySelector<HTMLElement>('.product-meta p')?.textContent || '';
   detailDescription.textContent = card.querySelector<HTMLElement>('.product-description')?.textContent || '';
   const minOrder = Number(card.dataset.minOrder) || 1;

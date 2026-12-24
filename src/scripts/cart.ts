@@ -1,14 +1,42 @@
 type Cart = Record<string, number>;
+type CatalogSourceItem = {
+  name: string;
+  variants: { name: string; price: number; discountPrice?: number | null }[];
+  price: number;
+  discountPrice: number;
+  minOrder: number;
+  requestMin: number;
+};
 
 const cards = [...document.querySelectorAll<HTMLElement>('.product')];
-const catalog = cards.flatMap(card => {
-  const name = card.querySelector<HTMLButtonElement>('[data-add]')?.dataset.add || '';
-  let variants: { name: string; price: number; discountPrice?: number | null }[] = [];
-  try { variants = JSON.parse(card.dataset.variants || '[]'); } catch {}
-  const minOrder = Math.max(1, Number(card.dataset.minOrder) || 1);
-  const requestMin = Number(card.dataset.requestMin) || 0;
-  return variants.length ? variants.map(variant => ({ key: `${name}::${variant.name}`, name, variant: variant.name, price: variant.discountPrice || variant.price, regularPrice: variant.price, minOrder, requestMin })) : [{ key: name, name, variant: '', price: Number(card.dataset.discountPrice) || Number(card.dataset.price) || 0, regularPrice: Number(card.dataset.price) || 0, minOrder, requestMin }];
-});
+let sourceItems: CatalogSourceItem[] = [];
+const dataScript = document.querySelector<HTMLScriptElement>('#catalog-data');
+if (dataScript?.textContent) {
+  try {
+    const parsed = JSON.parse(dataScript.textContent);
+    if (Array.isArray(parsed)) sourceItems = parsed;
+  } catch {}
+}
+if (!sourceItems.length) {
+  sourceItems = cards.map(card => {
+    const name = card.querySelector<HTMLButtonElement>('[data-add]')?.dataset.add || '';
+    let variants: { name: string; price: number; discountPrice?: number | null }[] = [];
+    try { variants = JSON.parse(card.dataset.variants || '[]'); } catch {}
+    return {
+      name,
+      variants,
+      price: Number(card.dataset.price) || 0,
+      discountPrice: Number(card.dataset.discountPrice) || 0,
+      minOrder: Math.max(1, Number(card.dataset.minOrder) || 1),
+      requestMin: Number(card.dataset.requestMin) || 0,
+    };
+  });
+}
+const catalog = sourceItems.flatMap(item =>
+  item.variants.length
+    ? item.variants.map(variant => ({ key: `${item.name}::${variant.name}`, name: item.name, variant: variant.name, price: variant.discountPrice || variant.price, regularPrice: variant.price, minOrder: item.minOrder, requestMin: item.requestMin }))
+    : [{ key: item.name, name: item.name, variant: '', price: item.discountPrice || item.price || 0, regularPrice: item.price || 0, minOrder: item.minOrder, requestMin: item.requestMin }]
+);
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 
 cards.forEach(card => {

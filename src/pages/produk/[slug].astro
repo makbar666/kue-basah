@@ -1,0 +1,304 @@
+---
+import {
+  SITE_NAME,
+  WHATSAPP_NUMBER,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildProductSchema,
+  getCatalogData,
+  getProductPricing,
+  getSiteUrl,
+  toAbsoluteUrl,
+} from '../../lib/catalog';
+
+const { slug } = Astro.params;
+const siteUrl = getSiteUrl(Astro.site);
+const { products } = await getCatalogData();
+const product = products.find((item) => item.slug === slug);
+
+if (!product) {
+  Astro.response.status = 404;
+} else {
+  Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=60');
+}
+
+const canonicalUrl = product ? `${siteUrl}/produk/${product.slug}/` : `${siteUrl}/produk/`;
+const pricing = product ? getProductPricing(product) : null;
+const priceText = pricing?.hasPrice
+  ? pricing.minPrice === pricing.maxPrice
+    ? `Rp${pricing.minPrice.toLocaleString('id-ID')}`
+    : `mulai Rp${pricing.minPrice.toLocaleString('id-ID')}`
+  : '';
+
+const rawDescription = product
+  ? `${product.name}, ${product.detail.toLowerCase()}. ${product.description}${priceText ? ` Harga ${priceText}.` : ''} Pesan kue basah dan jajanan pasar di Om Saf Kue lewat WhatsApp.`
+  : 'Produk tidak ditemukan. Lihat semua pilihan kue basah dan jajanan pasar di katalog Om Saf Kue.';
+const metaDescription = rawDescription.length > 160 ? `${rawDescription.slice(0, 157).trimEnd()}...` : rawDescription;
+const ogImage = product ? toAbsoluteUrl(product.images[0], siteUrl) : toAbsoluteUrl('/om-saf-kue-logo.png', siteUrl);
+
+const relatedProducts = product
+  ? products
+      .filter((item) => item.slug !== product.slug)
+      .sort((a, b) => Number(b.kind === product.kind) - Number(a.kind === product.kind))
+      .slice(0, 4)
+  : products.slice(0, 4);
+
+const schemas = product
+  ? [
+      buildOrganizationSchema(siteUrl),
+      buildBreadcrumbSchema([
+        { name: 'Beranda', url: `${siteUrl}/` },
+        { name: 'Semua Produk', url: `${siteUrl}/produk/` },
+        { name: product.name, url: canonicalUrl },
+      ]),
+      buildProductSchema(product, siteUrl),
+    ]
+  : [buildOrganizationSchema(siteUrl)];
+
+const cartCatalogData = products.map((item) => ({
+  name: item.name,
+  variants: item.variants || [],
+  price: item.price || 0,
+  discountPrice: item.discount_price || 0,
+  minOrder: item.min_order_quantity || 1,
+  requestMin: item.request_min_quantity || 0,
+}));
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7d638" />
+  <meta name="description" content={metaDescription} />
+  {!product && <meta name="robots" content="noindex,follow" />}
+  <title>{product ? `${product.name} - ${product.kind} | ${SITE_NAME}` : `Produk Tidak Ditemukan | ${SITE_NAME}`}</title>
+  <link rel="canonical" href={canonicalUrl} />
+  <meta property="og:type" content={product ? 'product' : 'website'} />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:title" content={product ? `${product.name} | ${SITE_NAME}` : `Produk Tidak Ditemukan | ${SITE_NAME}`} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={product ? `${product.name} | ${SITE_NAME}` : `Produk Tidak Ditemukan | ${SITE_NAME}`} />
+  <meta name="twitter:description" content={metaDescription} />
+  <meta name="twitter:image" content={ogImage} />
+  <link rel="icon" type="image/png" href="/om-saf-kue-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  {schemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))}
+</head>
+<body>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Om Saf Kue, kembali ke beranda"><img src="/om-saf-kue-logo.png" width="507" height="527" alt="" />Om Saf Kue</a>
+    <nav aria-label="Navigasi utama"><a href="/">Beranda</a><a class="nav-cta" href="/produk/">Semua produk</a><button class="cart-trigger" id="cart-trigger" type="button" aria-haspopup="dialog">Keranjang <span id="cart-count">0</span></button></nav>
+  </div></header>
+
+  <main id="atas" class="wrap product-page-shell">
+    {product ? (
+      <>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Beranda</a></li>
+            <li><a href="/produk/">Semua produk</a></li>
+            <li aria-current="page">{product.name}</li>
+          </ol>
+        </nav>
+
+        <article
+          class="product product-detail-page"
+          data-kind={product.kind}
+          data-variants={JSON.stringify(product.variants || [])}
+          data-price={product.price || 0}
+          data-discount-price={product.discount_price || 0}
+          data-min-order={product.min_order_quantity || 1}
+          data-request-min={product.request_min_quantity || 0}
+        >
+          <div class="product-gallery product-page-gallery">
+            <div class="detail-image">
+              <img
+                class="gallery-main"
+                src={product.images[0]}
+                width="1254"
+                height="1254"
+                loading="eager"
+                fetchpriority="high"
+                alt={`${product.name}, ${product.detail} dari Om Saf Kue`}
+              />
+            </div>
+            {product.images.length > 1 && (
+              <div class="gallery-choices" role="group" aria-label={`Pilih foto ${product.name}`}>
+                {product.images.map((image, index) => (
+                  <button
+                    class="gallery-choice"
+                    type="button"
+                    data-image={image}
+                    data-name={product.name}
+                    data-index={index + 1}
+                    aria-label={`Lihat foto ${index + 1} ${product.name}`}
+                    aria-pressed={index === 0}
+                  >
+                    <img src={image} width="1254" height="1254" loading="lazy" decoding="async" alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div class="product-page-info">
+            <p class="eyebrow">{product.kind}</p>
+            <h1>{product.name}</h1>
+            {product.detail.trim().toLowerCase() !== product.kind.trim().toLowerCase() && (
+              <p class="product-page-detail">{product.detail}</p>
+            )}
+            <p class="product-page-description">{product.description}</p>
+
+            <div class="product-purchase">
+              {(product.min_order_quantity || 1) > 1 && (
+                <p class="product-min-order">Minimal pesan {product.min_order_quantity} item</p>
+              )}
+              {!!product.request_min_quantity && (
+                <p class="product-request-min">Request khusus mulai {product.request_min_quantity} item</p>
+              )}
+              {!!product.variants?.length && (
+                <fieldset class="product-variants">
+                  <legend>Pilih varian</legend>
+                  <div class="variant-choices">
+                    {product.variants.map((variant, index) => (
+                      <label class="product-variant-choice">
+                        <input
+                          type="radio"
+                          name="variant-page"
+                          value={variant.name}
+                          data-price={variant.price}
+                          data-discount-price={variant.discountPrice || 0}
+                          checked={index === 0}
+                        />
+                        <span>{variant.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              <p class="product-variant-summary">
+                <span class="price-caption">Harga</span>
+                {(product.variants?.[0]?.discountPrice || product.discount_price) && (
+                  <del>Rp{(product.variants?.[0]?.price || product.price || 0).toLocaleString('id-ID')}</del>
+                )}
+                <strong>
+                  {product.variants?.length
+                    ? `Rp${(product.variants[0].discountPrice || product.variants[0].price).toLocaleString('id-ID')}`
+                    : product.price
+                      ? `Rp${(product.discount_price || product.price).toLocaleString('id-ID')}`
+                      : 'Konfirmasi via WhatsApp'}
+                </strong>
+              </p>
+              <button
+                class="add-button"
+                type="button"
+                data-add={product.name}
+                disabled={!product.variants?.length && !product.price}
+                aria-label={`Masukkan ${product.name} ke keranjang`}
+              >
+                {product.variants?.length || product.price ? 'Masukkan ke keranjang' : 'Belum dapat dipesan'}
+              </button>
+              <p class="product-page-note">
+                Pesanan dikonfirmasi langsung melalui WhatsApp Om Saf Kue. Bisa untuk camilan harian maupun isian snack box.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        {relatedProducts.length > 0 && (
+          <section class="related-section" aria-labelledby="related-title">
+            <div class="related-header">
+              <div>
+                <p class="eyebrow">Pilihan lain</p>
+                <h2 id="related-title">Kue basah lainnya.</h2>
+              </div>
+              <a class="catalog-back" href="/produk/">Lihat semua produk →</a>
+            </div>
+            <div class="related-grid">
+              {relatedProducts.map((item) => {
+                const itemPricing = getProductPricing(item);
+                return (
+                  <a class="related-card" href={`/produk/${item.slug}/`}>
+                    <div class="related-image">
+                      <img
+                        src={item.images[0]}
+                        width="1254"
+                        height="1254"
+                        loading="lazy"
+                        decoding="async"
+                        alt={`${item.name}, ${item.detail} dari Om Saf Kue`}
+                      />
+                    </div>
+                    <small>{item.kind}</small>
+                    <h3>{item.name}</h3>
+                    <p>{item.detail}</p>
+                    {itemPricing.hasPrice && (
+                      <strong>
+                        {itemPricing.minPrice === itemPricing.maxPrice
+                          ? `Rp${itemPricing.minPrice.toLocaleString('id-ID')}`
+                          : `Mulai Rp${itemPricing.minPrice.toLocaleString('id-ID')}`}
+                      </strong>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </>
+    ) : (
+      <section class="not-found-panel">
+        <p class="eyebrow">Halaman tidak ditemukan</p>
+        <h1>Kue yang dicari belum tersedia.</h1>
+        <p class="section-desc">Produk ini mungkin sudah diganti atau dipindahkan. Anda bisa melihat seluruh pilihan kue basah yang sedang tersedia di katalog.</p>
+        <a class="button" href="/produk/">Lihat semua produk</a>
+      </section>
+    )}
+  </main>
+
+  <button class="floating-cart" id="floating-cart" type="button" aria-label="Buka keranjang, 0 kue" aria-haspopup="dialog" aria-controls="cart-dialog">
+    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+    <span id="floating-cart-count" aria-hidden="true">0</span>
+  </button>
+
+  <footer><div class="wrap footer-inner"><span class="brand"><img src="/om-saf-kue-logo.png" width="507" height="527" loading="lazy" alt="" />Om Saf Kue</span><nav class="footer-social" aria-label="Media sosial Om Saf Kue"><a href="https://www.instagram.com/omsafkue_/" target="_blank" rel="noopener noreferrer"><span>Instagram</span><strong>@omsafkue_</strong></a><a href="https://www.tiktok.com/@omsafkue___" target="_blank" rel="noopener noreferrer"><span>TikTok</span><strong>@omsafkue___</strong></a></nav></div></footer>
+
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-whatsapp={WHATSAPP_NUMBER}>
+    <div class="cart-shell">
+      <div class="cart-header"><div><p class="eyebrow">Pesanan Anda</p><h2 id="cart-title">Keranjang</h2></div><button class="close-button" id="cart-close" type="button" aria-label="Tutup keranjang">×</button></div>
+      <div id="cart-view">
+        <p class="cart-intro">Cek kembali pilihan dan jumlah kue Anda sebelum lanjut ke WhatsApp.</p>
+        <div id="cart-items" aria-live="polite"></div>
+        <p id="cart-minimum-notice" class="cart-minimum-notice" role="status" hidden></p>
+        <p class="cart-empty" id="cart-empty">Keranjang masih kosong. Pilih kue yang Anda suka untuk mulai memesan.</p>
+        <div class="cart-footer"><span id="cart-total">0 kue dipilih</span><button class="button" id="checkout-start" type="button" disabled>Lanjut checkout</button></div>
+      </div>
+      <form id="checkout-form" hidden>
+        <button class="back-button" id="checkout-back" type="button">Kembali ke keranjang</button>
+        <p class="cart-intro">Lengkapi nama dan nomor WhatsApp Anda agar kami mudah menghubungi kembali.</p>
+        <div id="checkout-summary" class="checkout-summary"></div>
+        <label for="buyer-name">Nama pemesan</label><input id="buyer-name" name="name" autocomplete="name" maxlength="80" required />
+        <label for="buyer-phone">Nomor WhatsApp pemesan</label><input id="buyer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required />
+        <label for="buyer-note">Catatan pesanan (opsional)</label><textarea id="buyer-note" name="note" rows="3" maxlength="500" placeholder="Contoh: tanggal acara, jam ambil, atau pertanyaan untuk penjual"></textarea>
+        <button class="button checkout-submit" type="submit" id="checkout-submit">Kirim pesanan ke WhatsApp</button>
+        <p class="checkout-help" id="checkout-help">Rincian pesanan akan terbuka di WhatsApp. Anda tinggal menekan tombol kirim untuk terhubung dengan Om Saf Kue.</p>
+      </form>
+      <div id="checkout-success" hidden role="status"><h3>Rincian pesanan siap.</h3><p>Pesanan belum dikirim ke penjual.</p><pre id="order-output"></pre><button class="button" id="checkout-done" type="button">Kembali ke katalog</button></div>
+    </div>
+  </dialog>
+
+  <script id="catalog-data" type="application/json" set:html={JSON.stringify(cartCatalogData)} />
+  <script src="../../scripts/cart.ts"></script>
+  <script src="../../scripts/gallery.ts"></script>
+</body>
+</html>
