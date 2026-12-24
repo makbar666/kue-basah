@@ -234,6 +234,7 @@ function render() {
   const previousCount = count.textContent;
   count.textContent = String(number);
   floatingCount.textContent = String(number);
+  trigger.setAttribute('aria-label', `Buka keranjang, ${number} kue`);
   floatingTrigger.setAttribute('aria-label', `Buka keranjang, ${number} kue`);
   if (previousCount !== String(number) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     count.animate(

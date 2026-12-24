@@ -76,7 +76,19 @@ const schemas = fullCatalog
 <body>
   <header class="site-header"><div class="wrap header-inner">
     <a class="brand" href="/" aria-label="Om Saf Kue, kembali ke beranda"><img src="/om-saf-kue-logo.png" width="507" height="527" alt="" />Om Saf Kue</a>
-    <nav aria-label="Navigasi utama"><a href={fullCatalog ? '/' : '#cerita'}>{fullCatalog ? 'Beranda' : 'Cara pesan'}</a><a class="nav-cta" href="#katalog">Lihat katalog</a><button class="cart-trigger" id="cart-trigger" type="button" aria-haspopup="dialog">Keranjang <span id="cart-count">0</span></button></nav>
+    <nav aria-label="Navigasi utama">
+      <a href={fullCatalog ? '/' : '#cerita'}>{fullCatalog ? 'Beranda' : 'Cara pesan'}</a>
+      <a class="nav-cta" href="#katalog">Lihat katalog</a>
+      <div class="nav-actions">
+        <a class="nav-icon-button" id="nav-search-trigger" href="#cari" aria-label="Cari kue">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        </a>
+        <button class="cart-trigger cart-icon-trigger" id="cart-trigger" type="button" aria-label="Buka keranjang, 0 kue" aria-haspopup="dialog" aria-controls="cart-dialog">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+          <span id="cart-count" aria-hidden="true">0</span>
+        </button>
+      </div>
+    </nav>
   </div></header>
   <main id="atas">
     {!fullCatalog && <section class="wrap hero" aria-labelledby="hero-title">
@@ -102,7 +114,7 @@ const schemas = fullCatalog
         </div>
         <div class="filters" role="group" aria-label="Saring kategori kue"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button>{kinds.map(kind => <button type="button" data-filter={kind} aria-pressed="false">{kind}</button>)}</div>
       </div>
-      <div class="catalog-search"><label for="catalog-search">Cari kue</label><div class="catalog-search-field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Cari nama atau jenis kue…" autocomplete="off" /></div></div>
+      <div class="catalog-search" id="cari"><label for="catalog-search">Cari kue</label><div class="catalog-search-field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Cari nama atau jenis kue…" autocomplete="off" /></div></div>
       <div class="products">{cakes.map((cake, cardIndex) => <article class="product" data-kind={cake.kind} data-url={`/produk/${cake.slug}/`} data-variants={JSON.stringify(cake.variants || [])} data-price={cake.price || 0} data-discount-price={cake.discount_price || 0} data-min-order={cake.min_order_quantity || 1} data-request-min={cake.request_min_quantity || 0}>
         <div class="product-gallery">
           <button class="product-image product-open" type="button" data-detail-open aria-label={`Lihat detail ${cake.name}`}><img class="gallery-main" src={cake.images[0]} width="1254" height="1254" loading="lazy" decoding="async" alt={`${cake.name}, ${cake.detail} dari Om Saf Kue`} /><span class="photo-detail-label" aria-hidden="true">Lihat detail</span></button>
@@ -240,6 +252,19 @@ const schemas = fullCatalog
       filterProducts();
     }));
     search?.addEventListener('input', () => { currentPage = 1; filterProducts(); });
+    const navSearch = document.querySelector<HTMLAnchorElement>('#nav-search-trigger');
+    const searchBox = document.querySelector<HTMLElement>('#cari');
+    function jumpToSearch() {
+      searchBox?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      window.setTimeout(() => search?.focus({ preventScroll: true }), 260);
+    }
+    navSearch?.addEventListener('click', event => {
+      event.preventDefault();
+      jumpToSearch();
+    });
+    if (window.location.hash === '#cari') {
+      requestAnimationFrame(jumpToSearch);
+    }
     filterProducts();
   </script>
   <script src="../scripts/cart.ts"></script>
