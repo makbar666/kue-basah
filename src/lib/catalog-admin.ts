@@ -1,4 +1,4 @@
-import { verifyJwtToken } from './auth';
+import { auth } from './auth-server';
 
 export type Variant = { name: string; price: number; discountPrice?: number | null };
 export type ProductInput = {
@@ -19,13 +19,11 @@ export function json(data: unknown, status = 200) {
 }
 
 export async function authorize(request: Request): Promise<Response | null> {
-  const header = request.headers.get('Authorization');
-  if (!header?.startsWith('Bearer ')) return json({ error: 'Authorization required' }, 401);
-  const payload = await verifyJwtToken(header.slice(7));
-  if (!payload) return json({ error: 'Invalid or expired token' }, 401);
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) return json({ error: 'Sesi habis. Silakan masuk kembali.' }, 401);
   const email = import.meta.env.ADMIN_EMAIL;
   if (!email) return json({ error: 'Server misconfigured' }, 500);
-  if (payload.emailVerified !== true || String(payload.email).toLowerCase() !== email.toLowerCase()) return json({ error: 'Admin access required' }, 403);
+  if (session.user.email.toLowerCase() !== email.toLowerCase()) return json({ error: 'Admin access required' }, 403);
   return null;
 }
 

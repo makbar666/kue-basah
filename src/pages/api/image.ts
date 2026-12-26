@@ -37,13 +37,15 @@ export async function POST({ request }: APIContext) {
   if (!signature || typeof body.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.data)) {
     return json({ error: 'Pilih foto JPG, PNG, atau WebP.' }, 400);
   }
-  const bytes = Buffer.from(body.data, 'base64');
+  const imageData = body.data as string;
+  const mimeType = body.mimeType as string;
+  const bytes = Buffer.from(imageData, 'base64');
   if (!bytes.length || !signature.every((byte, index) => bytes[index] === byte) ||
       (body.mimeType === 'image/webp' && bytes.toString('ascii', 8, 12) !== 'WEBP')) {
     return json({ error: 'Format atau ukuran foto tidak valid.' }, 400);
   }
   try {
-    const rows = await sql`INSERT INTO product_images (id, mime_type, data_base64) VALUES (${randomUUID()}, ${body.mimeType}, ${body.data}) RETURNING id`;
+    const rows = await sql`INSERT INTO product_images (id, mime_type, data_base64) VALUES (${randomUUID()}, ${mimeType}, ${imageData}) RETURNING id`;
     return json({ url: `/api/image/${rows[0].id}` }, 201);
   } catch (error) {
     console.error('Error uploading image:', error);

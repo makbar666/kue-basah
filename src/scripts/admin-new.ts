@@ -64,9 +64,9 @@ variantsList.addEventListener('click', () => queueMicrotask(() => updatePriceFie
 updatePriceField(basePrice, variantsList, discountPrice);
 
 async function getToken() {
-  const result = await authClient.token();
+  const result = await authClient.getSession();
   if (result.error) throw result.error;
-  const jwt = result.data?.token;
+  const jwt = result.data?.session.token;
   if (!jwt) throw new Error('Sesi habis. Silakan masuk kembali melalui halaman admin.');
   return jwt;
 }

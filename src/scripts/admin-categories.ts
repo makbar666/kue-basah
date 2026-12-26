@@ -9,10 +9,10 @@ const form = document.querySelector<HTMLFormElement>('#category-form')!;
 const nameInput = document.querySelector<HTMLInputElement>('#category-name')!;
 
 async function token() {
-  const result = await authClient.token();
+  const result = await authClient.getSession();
   if (result.error) throw result.error;
-  if (!result.data?.token) throw new Error('Sesi habis. Silakan masuk kembali melalui halaman admin.');
-  return result.data.token;
+  if (!result.data?.session.token) throw new Error('Sesi habis. Silakan masuk kembali melalui halaman admin.');
+  return result.data.session.token;
 }
 
 async function request(path: string, method = 'GET', body?: { name: string }) {

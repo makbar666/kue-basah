@@ -78,7 +78,7 @@ export async function getCatalogData(): Promise<{
       FROM products
       ORDER BY position, name
     `;
-    products = assignUniqueSlugs(rows as Array<Omit<CatalogProduct, 'slug'>>);
+    products = assignUniqueSlugs(rows as unknown as Array<Omit<CatalogProduct, 'slug'>>);
     const categories = await sql`SELECT name FROM categories ORDER BY position, id`;
     kinds = categories.map((category) => String(category.name));
   } catch {

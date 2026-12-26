@@ -9,18 +9,15 @@ const form = document.querySelector<HTMLFormElement>('#auth-form')!;
 const authNotice = document.querySelector<HTMLElement>('#auth-notice')!;
 const saveNotice = document.querySelector<HTMLElement>('#save-notice')!;
 const productsList = document.querySelector<HTMLElement>('#product-list')!;
-const modeButton = document.querySelector<HTMLButtonElement>('#auth-mode')!;
-let signingUp = false;
-let verifyingEmail = false;
 let products: Product[] = [];
 let currentPage = 1;
 const pageSize = 10;
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 function notice(target: HTMLElement, value: string) { target.textContent = value; }
 async function token() {
-  const result = await authClient.token();
+  const result = await authClient.getSession();
   if (result.error) throw result.error;
-  return result.data?.token || null;
+  return result.data?.session.token || null;
 }
 
 async function showCatalog() {
@@ -156,49 +153,14 @@ function renderProducts() {
   productsList.append(pagination);
 }
 
-modeButton.addEventListener('click', () => {
-  signingUp = !signingUp;
-  document.querySelector<HTMLElement>('#name-label')!.hidden = !signingUp;
-  document.querySelector<HTMLInputElement>('#auth-name')!.hidden = !signingUp;
-  document.querySelector<HTMLInputElement>('#auth-name')!.required = signingUp;
-  document.querySelector<HTMLInputElement>('#auth-password')!.autocomplete = signingUp ? 'new-password' : 'current-password';
-  document.querySelector<HTMLElement>('#auth-title')!.textContent = signingUp ? 'Buat akun pemilik.' : 'Masuk untuk mengelola kue.';
-  document.querySelector<HTMLButtonElement>('#auth-submit')!.textContent = signingUp ? 'Buat akun' : 'Masuk';
-  modeButton.textContent = signingUp ? 'Sudah punya akun? Masuk' : 'Buat akun pemilik';
-});
-
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const email = document.querySelector<HTMLInputElement>('#auth-email')!.value.trim();
   const password = document.querySelector<HTMLInputElement>('#auth-password')!.value;
   try {
     notice(authNotice, 'Memproses login…');
-    if (verifyingEmail) {
-      const otp = document.querySelector<HTMLInputElement>('#auth-otp')!.value.trim();
-      const verified = await authClient.emailOtp.verifyEmail({ email, otp });
-      if (verified.error) throw verified.error;
-      verifyingEmail = false;
-      const signedIn = await authClient.signIn.email({ email, password });
-      if (signedIn.error) throw signedIn.error;
-      document.querySelector<HTMLInputElement>('#auth-otp')!.hidden = true;
-      document.querySelector<HTMLElement>('#otp-label')!.hidden = true;
-      document.querySelector<HTMLInputElement>('#auth-otp')!.required = false;
-    } else if (signingUp) {
-      const result = await authClient.signUp.email({ name: document.querySelector<HTMLInputElement>('#auth-name')!.value.trim(), email, password });
-      if (result.error) throw result.error;
-      verifyingEmail = true;
-      document.querySelector<HTMLInputElement>('#auth-otp')!.hidden = false;
-      document.querySelector<HTMLElement>('#otp-label')!.hidden = false;
-      document.querySelector<HTMLInputElement>('#auth-otp')!.required = true;
-      document.querySelector<HTMLElement>('#auth-title')!.textContent = 'Periksa email Anda.';
-      document.querySelector<HTMLButtonElement>('#auth-submit')!.textContent = 'Verifikasi email';
-      modeButton.hidden = true;
-      notice(authNotice, 'Masukkan kode verifikasi yang dikirim Neon Auth ke email Anda.');
-      return;
-    } else {
-      const result = await authClient.signIn.email({ email, password });
-      if (result.error) throw result.error;
-    }
+    const result = await authClient.signIn.email({ email, password });
+    if (result.error) throw result.error;
     await showCatalog();
   } catch (error) { notice(authNotice, error instanceof Error ? error.message : 'Login gagal.'); }
 });
