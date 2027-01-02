@@ -9,11 +9,15 @@ const form = document.querySelector<HTMLFormElement>('#auth-form')!;
 const authNotice = document.querySelector<HTMLElement>('#auth-notice')!;
 const saveNotice = document.querySelector<HTMLElement>('#save-notice')!;
 const productsList = document.querySelector<HTMLElement>('#product-list')!;
+const storageValue = document.querySelector<HTMLElement>('#image-storage-value')!;
+const storageDetail = document.querySelector<HTMLElement>('#image-storage-detail')!;
+const storageProgress = document.querySelector<HTMLProgressElement>('#image-storage-progress')!;
 let products: Product[] = [];
 let currentPage = 1;
 const pageSize = 10;
 const money = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 function notice(target: HTMLElement, value: string) { target.textContent = value; }
+const formatStorage = (bytes: number) => `${(bytes / 1024 ** 2).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB`;
 async function token() {
   const result = await authClient.getSession();
   if (result.error) throw result.error;
@@ -35,9 +39,28 @@ async function showCatalog() {
     authPanel.hidden = true;
     catalogPanel.hidden = false;
     renderProducts();
+    void loadImageStorage(jwt);
     notice(authNotice, '');
   } catch (error) {
     notice(authNotice, error instanceof Error ? error.message : 'Katalog gagal dimuat.');
+  }
+}
+
+async function loadImageStorage(token: string) {
+  try {
+    const response = await fetch('/api/image-usage/', { headers: { Authorization: `Bearer ${token}` } });
+    const usage = await response.json();
+    if (!response.ok) throw new Error(usage.error || 'Pemakaian foto gagal dimuat.');
+    const usedBytes = Number(usage.usedBytes);
+    const limitBytes = Number(usage.limitBytes);
+    if (!Number.isFinite(usedBytes) || !Number.isFinite(limitBytes) || limitBytes <= 0) throw new Error('Data pemakaian foto tidak valid.');
+    const percent = Math.min(100, usedBytes / limitBytes * 100);
+    storageValue.textContent = `${formatStorage(usedBytes)} / 1 GB`;
+    storageDetail.textContent = `${usage.imageCount} foto tersimpan · ${percent.toLocaleString('id-ID', { maximumFractionDigits: 1 })}% terpakai`;
+    storageProgress.value = percent;
+  } catch {
+    storageValue.textContent = 'Pemakaian belum tersedia';
+    storageDetail.textContent = 'Muat ulang halaman untuk mencoba lagi.';
   }
 }
 

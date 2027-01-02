@@ -2,6 +2,7 @@ import { sql } from '@/lib/database';
 import { authorize, json } from '@/lib/catalog-admin';
 import type { APIContext } from 'astro';
 import { randomUUID } from 'node:crypto';
+import { IMAGE_STORAGE_LIMIT_BYTES } from '@/lib/image-storage';
 
 const signatures: Record<string, number[]> = {
   'image/jpeg': [0xff, 0xd8, 0xff],
@@ -45,8 +46,15 @@ export async function POST({ request }: APIContext) {
     return json({ error: 'Format atau ukuran foto tidak valid.' }, 400);
   }
   try {
-    const rows = await sql`INSERT INTO product_images (id, mime_type, data_base64) VALUES (${randomUUID()}, ${mimeType}, ${imageData}) RETURNING id`;
-    return json({ url: `/api/image/${rows[0].id}` }, 201);
+    const result = await sql.begin(async (transaction) => {
+      await transaction`SELECT pg_advisory_xact_lock(615431, 2027)`;
+      const usage = await transaction`SELECT COALESCE(SUM(octet_length(data_base64)), 0)::bigint AS used_bytes FROM product_images`;
+      if (Number(usage[0].used_bytes) + Buffer.byteLength(imageData, 'ascii') > IMAGE_STORAGE_LIMIT_BYTES) return null;
+      const rows = await transaction`INSERT INTO product_images (id, mime_type, data_base64) VALUES (${randomUUID()}, ${mimeType}, ${imageData}) RETURNING id`;
+      return rows[0].id as string;
+    });
+    if (!result) return json({ error: 'Penyimpanan foto penuh. Batasnya 1 GB.' }, 413);
+    return json({ url: `/api/image/${result}` }, 201);
   } catch (error) {
     console.error('Error uploading image:', error);
     return json({ error: 'Foto gagal diunggah.' }, 500);

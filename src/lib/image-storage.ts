@@ -1,0 +1,1 @@
+export const IMAGE_STORAGE_LIMIT_BYTES = 1024 ** 3;
