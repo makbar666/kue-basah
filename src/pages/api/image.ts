@@ -53,7 +53,7 @@ export async function POST({ request }: APIContext) {
       const rows = await transaction`INSERT INTO product_images (id, mime_type, data_base64) VALUES (${randomUUID()}, ${mimeType}, ${imageData}) RETURNING id`;
       return rows[0].id as string;
     });
-    if (!result) return json({ error: 'Penyimpanan foto penuh. Batasnya 1 GB.' }, 413);
+    if (!result) return json({ code: 'IMAGE_STORAGE_FULL', error: 'Penyimpanan foto penuh (batas 1 GB). Foto baru tidak dapat diunggah.' }, 413);
     return json({ url: `/api/image/${result}` }, 201);
   } catch (error) {
     console.error('Error uploading image:', error);

@@ -1,7 +1,7 @@
 import { addVariantRow, readVariants, readPrice, readDiscount, updatePriceField, type Variant } from './variants';
 import { installFetchLoading } from './fetch-loading';
 import { authClient } from '../lib/auth';
-import { uploadImage } from '../lib/upload-image';
+import { ImageStorageFullError, uploadImage } from '../lib/upload-image';
 installFetchLoading();
 
 type Product = { name: string; detail: string; description: string; kind: string; images: string[]; variants: Variant[]; price: number | null; discountPrice: number | null; minOrderQuantity: number; requestMinQuantity: number | null };
@@ -123,6 +123,15 @@ form.addEventListener('submit', async event => {
     const files = [...(imageInput.files || [])];
     if (!images.length && !files.length) throw new Error('Pilih minimal satu foto produk.');
     const jwt = await getToken();
+    if (files.length) {
+      const usageResponse = await fetch('/api/image-usage/', { headers: { Authorization: `Bearer ${jwt}` } });
+      const usage = await usageResponse.json();
+      if (!usageResponse.ok) throw new Error(usage.error || 'Pemakaian foto gagal diperiksa.');
+      const uploadBytes = files.reduce((total, file) => total + 4 * Math.ceil(file.size / 3), 0);
+      if (Number(usage.usedBytes) + uploadBytes > Number(usage.limitBytes)) {
+        throw new ImageStorageFullError('Penyimpanan foto penuh (batas 1 GB). Kurangi foto yang akan diunggah.');
+      }
+    }
     const uploaded = [...images];
     for (const [index, file] of files.entries()) {
       notice.textContent = `Mengunggah foto ${index + 1} dari ${files.length}…`;
@@ -152,6 +161,7 @@ form.addEventListener('submit', async event => {
     window.location.assign('/admin/');
   } catch (error) {
     notice.textContent = error instanceof Error ? error.message : 'Produk gagal disimpan.';
+    if (error instanceof ImageStorageFullError) window.alert(error.message);
     saveButton.disabled = false;
   }
 });
